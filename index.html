@@ -1,0 +1,1664 @@
+<title>Wyspa Szeptów</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
+<style>
+/* Układ: pełnoekranowa scena SVG z bohaterem, nad nią plecak, podpowiedź i nakładki (wejście, finał). */
+:root{
+  --ink:#120a1f; --night:#1b0a3c; --pink:#ff3d9a; --yellow:#ffe14d;
+  --teal:#19d3c5; --orange:#ff7a2f; --cream:#fff4d6; --violet:#6a2cff;
+  --display:'Bangers',Impact,'Arial Black',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--cream);font-family:var(--display);overflow:hidden;letter-spacing:.03em}
+.stage{position:relative;height:100%;min-height:320px}
+#scene,#scene2,#scene3{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+.hot{cursor:pointer;outline:none}
+.hot:hover .fx{filter:brightness(1.18)}
+.hot:focus-visible .fx{filter:drop-shadow(0 0 6px var(--cream)) drop-shadow(0 0 2px var(--cream))}
+.fx{transform-box:fill-box;transform-origin:center}
+.mush .fx{transform-origin:50% 100%}
+.pop{transform-box:fill-box;transform-origin:center}
+.star{transform-box:fill-box;transform-origin:center}
+
+@media (prefers-reduced-motion:no-preference){
+  #burst{transform-origin:800px 420px;animation:spin 160s linear infinite}
+  #rings{transform-origin:800px 420px;animation:spin 220s linear infinite reverse}
+  #island{animation:bob 7s ease-in-out infinite}
+  .crown{transform-origin:800px 330px;animation:sway 5.5s ease-in-out infinite alternate}
+  .idleFish{animation:drift 9s ease-in-out infinite alternate}
+  .idleFish.b{animation-duration:12s;animation-delay:-4s}
+  .idleMoon{transform-origin:300px 210px;animation:moonidle 8s ease-in-out infinite alternate}
+  .star{animation:tw 2.6s ease-in-out infinite}
+  .eyeball{animation:blink 6s infinite}
+  .idleMush{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  .glow{animation:pulse 1.4s ease-in-out infinite}
+  .zzz text{animation:zfloat 2.4s ease-in-out infinite}
+  .zzz text:nth-child(2){animation-delay:-.8s}.zzz text:nth-child(3){animation-delay:-1.6s}
+  .heroBob{animation:breathe2 2.8s ease-in-out infinite}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+@keyframes drift{from{transform:translate(-50px,6px)}to{transform:translate(50px,-8px)}}
+@keyframes moonidle{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes tw{50%{opacity:.25;transform:scale(.6)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes breathe{50%{transform:scale(1.04,.97)}}
+@keyframes breathe2{50%{transform:translateY(-1.5px)}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes zfloat{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-12px);opacity:1}}
+
+/* reakcje elementów */
+.mush .fx.go{animation:squash .65s ease-out}
+@keyframes squash{0%{transform:scale(1,1)}20%{transform:scale(1.3,.65)}50%{transform:scale(.82,1.25)}75%{transform:scale(1.08,.94)}100%{transform:scale(1,1)}}
+.moon .fx.go{animation:moonwob 1s ease-in-out}
+@keyframes moonwob{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.12)}55%{transform:rotate(12deg) scale(1.12)}100%{transform:rotate(0) scale(1)}}
+.tongue{opacity:0;transform-box:fill-box;transform-origin:50% 0}
+.moon .fx.go .tongue{animation:tongue 1s ease-out}
+@keyframes tongue{0%{opacity:0;transform:scaleY(.1)}20%,80%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.1)}}
+.fish .fx.go{animation:flee 1.8s ease-in-out}
+@keyframes flee{0%{transform:translate(0,0);opacity:1}45%{transform:translate(520px,-70px);opacity:0}46%{transform:translate(-520px,40px);opacity:0}100%{transform:translate(0,0);opacity:1}}
+.eye .fx.go{animation:eyepop .7s ease-out}
+@keyframes eyepop{0%{transform:scale(1)}25%{transform:scale(1.35)}45%{transform:scale(.15,.05)}65%{transform:scale(1.2)}100%{transform:scale(1)}}
+.worm .fx.go{animation:wormup 1.7s ease-in-out}
+@keyframes wormup{0%{transform:translateY(0) rotate(0)}22%{transform:translateY(-135px) rotate(-5deg)}40%{transform:translateY(-120px) rotate(6deg)}60%{transform:translateY(-135px) rotate(-6deg)}80%{transform:translateY(-125px) rotate(4deg)}100%{transform:translateY(0) rotate(0)}}
+.worm.asleep .open{display:none}.worm.awake .closed{display:none}
+.bell .fx{transform-box:view-box;transform-origin:648px 360px}
+.bell .fx.go{animation:ring 1.8s ease-out}
+@keyframes ring{0%{transform:rotate(0)}10%{transform:rotate(14deg)}25%{transform:rotate(-11deg)}40%{transform:rotate(8deg)}55%{transform:rotate(-5deg)}70%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+.door .fx.go{animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.door .leaf{transform-box:view-box;transform-origin:762px 600px;transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+.door.open .leaf{transform:scaleX(.14)}
+.door .doorGlow{opacity:0;transition:opacity .8s}
+.door.open .doorGlow{opacity:1}
+.box .fx.go{animation:shake .5s}
+.cableFlow{opacity:0}
+.powered .cableFlow{opacity:1;stroke-dasharray:6 12;animation:flow .5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+
+/* bohater */
+.legL,.legR{transform-box:view-box}
+.legL{transform-origin:-9px -24px}.legR{transform-origin:9px -24px}
+.armF{transform-box:view-box;transform-origin:14px -56px;transition:transform .25s}
+.hero.up .armF{transform:rotate(-135deg)}
+.hero.wave .armF{animation:wave .35s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-135deg)}to{transform:rotate(-105deg)}}
+.hero.walk .legL{animation:swingA .36s ease-in-out infinite alternate}
+.hero.walk .legR{animation:swingB .36s ease-in-out infinite alternate}
+.hero.walk .heroBob{animation:hbob .18s ease-in-out infinite alternate}
+@keyframes swingA{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes swingB{from{transform:rotate(30deg)}to{transform:rotate(-30deg)}}
+@keyframes hbob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.heroAct{transform-box:view-box;transform-origin:0 0}
+.hero.shrug .heroAct{animation:shrug .7s ease-in-out}
+@keyframes shrug{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}}
+.hero.bend .heroAct{animation:bend .6s ease-in-out}
+@keyframes bend{0%,100%{transform:scale(1,1)}40%,60%{transform:scale(1.06,.8)}}
+
+/* interfejs */
+.hud{position:absolute;inset:0;pointer-events:none;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.btn{font:inherit;font-size:1.35rem;letter-spacing:.06em;color:var(--ink);background:var(--yellow);border:4px solid var(--ink);border-radius:10px;padding:.35rem .9rem;box-shadow:4px 4px 0 var(--pink);cursor:pointer;pointer-events:auto;transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--pink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pink)}
+.btn:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.btn[aria-pressed="true"]{background:var(--cream);color:#6b5b86}
+.inv{display:flex;align-items:center;gap:8px;background:rgba(18,10,31,.6);border:4px solid var(--ink);border-radius:12px;padding:6px 10px}
+.inv b{font-weight:400;font-size:1.1rem;color:var(--yellow);text-shadow:2px 2px 0 var(--ink)}
+.slot{width:54px;height:54px;border:4px solid var(--ink);border-radius:10px;background:var(--cream);display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(255,61,154,.25)}
+.slot svg{width:42px;height:42px}
+.slot.new{animation:slotpop .6s ease-out}
+@keyframes slotpop{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.25) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.bottom{display:flex;justify-content:center}
+.hint{font-size:clamp(1.05rem,2.8vw,1.35rem);color:var(--cream);text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink);text-align:center;text-wrap:balance;background:rgba(18,10,31,.45);border-radius:10px;padding:.25rem .8rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:rgba(18,10,31,.74);transition:opacity .7s}
+.overlay[hidden]{display:none}
+.overlay.fade{opacity:0;pointer-events:none}
+.card{max-width:34rem;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1.1rem}
+.title{margin:0;font-weight:400;font-size:clamp(2.8rem,11vw,6.2rem);line-height:.95;color:var(--yellow);transform:rotate(-2.5deg);
+  text-shadow:4px 4px 0 var(--pink),8px 8px 0 var(--ink);text-wrap:balance}
+.lead{margin:0;font-size:clamp(1.2rem,3.4vw,1.7rem);line-height:1.25;text-wrap:balance;text-shadow:2px 2px 0 var(--ink)}
+.small{font-size:1.05rem;opacity:.85}
+.card .btn{font-size:2rem;padding:.4rem 1.6rem}
+
+/* strona 2 */
+.wipe{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at 50% 50%,#ffe14d 0,#ff3d9a 28%,#6a2cff 58%,#120a1f 100%);clip-path:circle(0% at 50% 62%);transition:clip-path .9s ease-in-out}
+.wipe.on{clip-path:circle(150% at 50% 62%)}
+#rings2{transform-origin:800px 360px}
+@media (prefers-reduced-motion:no-preference){
+  #rings2{animation:spin 260s linear infinite}
+  .bub{animation:rise 5s linear infinite}
+  .drip{animation:drip 1.8s ease-in infinite}
+  .spore{animation:spore 7s ease-in-out infinite}
+  .idleFlower{animation:breathe 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  .catSway{transform-origin:880px -40px;animation:catsway 4.5s ease-in-out infinite alternate}
+}
+@keyframes rise{from{transform:translateY(0);opacity:.75}to{transform:translateY(-200px);opacity:0}}
+@keyframes drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(116px);opacity:0}}
+@keyframes spore{50%{transform:translate(16px,-26px)}}
+@keyframes catsway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.flower .petalL,.flower .petalR{transform-box:view-box;transform-origin:0 0;transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+.flower.fed .petalL{transform:rotate(-54deg)}
+.flower.fed .petalR{transform:rotate(54deg)}
+.flower .fx.go{animation:squash .6s ease-out}
+.ear .fx.go{animation:earwig .9s ease-in-out;transform-origin:50% 100%}
+@keyframes earwig{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-8deg) scale(1.1)}50%{transform:rotate(7deg) scale(1.12)}80%{transform:rotate(-4deg) scale(1.04)}}
+.crys .fx{transform-origin:50% 100%}
+.crys .fx.go{animation:cpulse .7s ease-out}
+@keyframes cpulse{0%{transform:scale(1);filter:brightness(1)}30%{transform:scale(1.22,1.1);filter:brightness(1.5)}100%{transform:scale(1);filter:brightness(1)}}
+.nectar .fx.go,.jar .fx.go,.cat .fx.go,.key .fx.go{animation:shake .5s}
+.home .leaf{transform-box:view-box;transform-origin:1250px 620px;transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+.home.open .leaf{transform:scaleX(.14)}
+.home .fx.go{animation:shake .5s}
+.tail{transform-box:view-box;transform-origin:-14px -32px}
+@media (prefers-reduced-motion:no-preference){
+  .tail{animation:tailwag 1.8s ease-in-out infinite alternate}
+  .hero.walk .tail{animation-duration:.5s}
+}
+@keyframes tailwag{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+.h3 .fx.go{animation:shake .5s}
+</style>
+
+<div class="stage" id="stage">
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Scena gry: Wyspa Szeptów. Kliknij, dokąd ma iść Mruczek, albo kliknij element sceny.">
+  <defs>
+    <radialGradient id="skyGrad" cx="800" cy="420" r="1300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe14d"/><stop offset=".16" stop-color="#ff7a2f"/><stop offset=".38" stop-color="#ff3d9a"/>
+      <stop offset=".68" stop-color="#6a2cff"/><stop offset="1" stop-color="#1b0a3c"/>
+    </radialGradient>
+    <linearGradient id="rockGrad" x1="0" y1="590" x2="0" y2="850" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7a2f"/><stop offset=".5" stop-color="#d12a8a"/><stop offset="1" stop-color="#5b1a8f"/>
+    </linearGradient>
+    <linearGradient id="grassGrad" x1="0" y1="575" x2="0" y2="670" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5dfbe3"/><stop offset="1" stop-color="#15a79c"/>
+    </linearGradient>
+    <linearGradient id="trunkGrad" x1="740" y1="0" x2="860" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9a4dff"/><stop offset="1" stop-color="#5a1fb5"/>
+    </linearGradient>
+    <radialGradient id="doorGlow" cx=".5" cy=".6" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff7a2f"/></radialGradient>
+    <pattern id="halftone" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.6" fill="#120a1f" opacity=".34"/></pattern>
+    <pattern id="dotsLite" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="9" cy="9" r="3" fill="#fff4d6" opacity=".16"/></pattern>
+    <radialGradient id="vig" cx="800" cy="450" r="1000" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#120a1f" stop-opacity=".7"/></radialGradient>
+    <clipPath id="wormClip"><rect x="1040" y="380" width="180" height="268"/></clipPath>
+    <path id="rockP" d="M330 630C380 600 560 590 800 592C1040 590 1220 600 1270 640C1285 700 1220 730 1160 760C1100 800 1000 810 930 830C880 845 840 850 800 848C760 850 720 845 670 830C600 810 500 800 440 760C380 730 318 690 330 630Z"/>
+  </defs>
+
+  <!-- niebo -->
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#skyGrad)"/>
+  <g id="burst"></g>
+  <g id="rings"></g>
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#dotsLite)"/>
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#vig)"/>
+  <g id="stars"></g>
+
+  <!-- księżyc -->
+  <g class="hot moon" data-id="moon" tabindex="0" role="button" aria-label="Księżyc z twarzą">
+    <g class="idleMoon"><g class="fx">
+      <circle cx="300" cy="210" r="112" fill="#ffe14d" stroke="#120a1f" stroke-width="7"/>
+      <path d="M215 140a112 112 0 0 0 40 170a92 92 0 0 1-40-170z" fill="#ffb21f" opacity=".55"/>
+      <circle cx="350" cy="140" r="14" fill="#ffb21f" stroke="#120a1f" stroke-width="3"/><circle cx="236" cy="268" r="10" fill="#ffb21f" stroke="#120a1f" stroke-width="3"/>
+      <circle cx="262" cy="190" r="22" fill="#fff" stroke="#120a1f" stroke-width="5"/><circle cx="340" cy="190" r="22" fill="#fff" stroke="#120a1f" stroke-width="5"/>
+      <circle cx="268" cy="194" r="9" fill="#120a1f"/><circle cx="334" cy="194" r="9" fill="#120a1f"/>
+      <path d="M244 160q18-14 36-2M322 158q18-12 36 2" fill="none" stroke="#120a1f" stroke-width="6" stroke-linecap="round"/>
+      <path d="M296 205q-8 22 6 26" fill="none" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M254 252q46 26 92 0" fill="none" stroke="#120a1f" stroke-width="7" stroke-linecap="round"/>
+      <g class="tongue"><path d="M296 262q-2 46 22 44q24-2 18-46z" fill="#ff3d9a" stroke="#120a1f" stroke-width="5"/><path d="M318 266v24" stroke="#120a1f" stroke-width="3"/></g>
+      <circle cx="226" cy="236" r="14" fill="#ff3d9a" opacity=".5"/><circle cx="372" cy="236" r="14" fill="#ff3d9a" opacity=".5"/>
+    </g></g>
+  </g>
+
+  <!-- ryby-chmury -->
+  <g class="hot fish" data-id="fishA" tabindex="0" role="button" aria-label="Ryba z chmury">
+    <g class="idleFish"><g class="fx">
+      <path d="M1320 190l78-54v108z" fill="#ff3d9a" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M1130 200c-6-46 44-64 74-40c10-40 78-40 96 0c40-8 66 26 50 56c26 30-4 76-46 66c-20 30-76 28-94-2c-40 12-82-18-60-52c-10-6-18-16-20-28z" fill="#c9b6ff" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M1180 222c20 14 44 14 64 0M1190 245c14 10 34 10 48 0" fill="none" stroke="#6a2cff" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="1180" cy="190" r="17" fill="#fff" stroke="#120a1f" stroke-width="5"/><circle cx="1176" cy="190" r="7" fill="#120a1f"/>
+      <path d="M1296 180q14 18 0 40" fill="none" stroke="#6a2cff" stroke-width="5" stroke-linecap="round"/>
+    </g></g>
+  </g>
+  <g class="hot fish" data-id="fishB" tabindex="0" role="button" aria-label="Mała ryba z chmury">
+    <g class="idleFish b"><g class="fx" transform="translate(1130 280) scale(.62)">
+      <path d="M320 190l78-54v108z" fill="#19d3c5" stroke="#120a1f" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M130 200c-6-46 44-64 74-40c10-40 78-40 96 0c40-8 66 26 50 56c26 30-4 76-46 66c-20 30-76 28-94-2c-40 12-82-18-60-52c-10-6-18-16-20-28z" fill="#ffd1ec" stroke="#120a1f" stroke-width="9" stroke-linejoin="round"/>
+      <circle cx="180" cy="190" r="17" fill="#fff" stroke="#120a1f" stroke-width="6"/><circle cx="176" cy="190" r="7" fill="#120a1f"/>
+      <path d="M180 222c20 14 44 14 64 0" fill="none" stroke="#ff3d9a" stroke-width="6" stroke-linecap="round"/>
+    </g></g>
+  </g>
+
+  <!-- wyspa -->
+  <g id="island">
+    <g fill="none" stroke-linecap="round">
+      <path d="M520 790C500 830 545 850 515 885" stroke="#120a1f" stroke-width="22"/><path d="M520 790C500 830 545 850 515 885" stroke="#9a4dff" stroke-width="11"/>
+      <path d="M1005 805C1035 840 990 860 1022 890" stroke="#120a1f" stroke-width="22"/><path d="M1005 805C1035 840 990 860 1022 890" stroke="#9a4dff" stroke-width="11"/>
+      <path d="M770 840C760 870 790 880 780 905" stroke="#120a1f" stroke-width="18"/><path d="M770 840C760 870 790 880 780 905" stroke="#ff7a2f" stroke-width="8"/>
+    </g>
+    <use href="#rockP" fill="url(#rockGrad)" stroke="#120a1f" stroke-width="8" stroke-linejoin="round"/>
+    <use href="#rockP" fill="url(#halftone)"/>
+    <g fill="none" stroke="#120a1f" stroke-width="5" stroke-linecap="round" opacity=".7">
+      <path d="M470 700q40 20 30 60M640 720q-20 40 10 80M930 700q30 30 0 70M1100 690q-20 30 10 50M800 740q-14 30 6 60"/>
+    </g>
+    <path d="M330 630C380 590 560 575 800 577C1040 575 1220 590 1272 635C1230 662 1170 652 1100 664C1020 676 910 662 800 670C690 662 600 676 520 664C440 652 380 664 330 630Z" fill="url(#grassGrad)" stroke="#120a1f" stroke-width="8" stroke-linejoin="round"/>
+    <g fill="none" stroke="#120a1f" stroke-width="4" stroke-linecap="round" opacity=".55">
+      <path d="M380 626l10-18l10 18M1230 626l10-18l10 18M1000 650l8-16l8 16M600 650l8-16l8 16"/>
+    </g>
+
+    <!-- drzewo -->
+    <path d="M800 640C760 560 850 500 790 420C740 350 840 300 800 220" fill="none" stroke="#120a1f" stroke-width="106" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M800 640C760 560 850 500 790 420C740 350 840 300 800 220" fill="none" stroke="url(#trunkGrad)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M778 630C742 560 830 500 770 424C724 352 818 300 782 230" fill="none" stroke="#c9a6ff" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+    <path d="M812 372C870 340 950 352 1030 306" fill="none" stroke="#120a1f" stroke-width="48" stroke-linecap="round"/>
+    <path d="M812 372C870 340 950 352 1030 306" fill="none" stroke="#7a33e6" stroke-width="32" stroke-linecap="round"/>
+    <path d="M786 410C734 392 684 414 648 360" fill="none" stroke="#120a1f" stroke-width="44" stroke-linecap="round"/>
+    <path d="M786 410C734 392 684 414 648 360" fill="none" stroke="#7a33e6" stroke-width="28" stroke-linecap="round"/>
+    <ellipse cx="800" cy="646" rx="74" ry="20" fill="#7a33e6" stroke="#120a1f" stroke-width="8"/>
+
+    <!-- brama w pniu -->
+    <g class="hot door" id="door" data-id="door" tabindex="0" role="button" aria-label="Brama w pniu drzewa. Zamknięta, nie ma prądu.">
+      <g class="fx">
+        <path d="M762 650V604A38 38 0 0 1 838 604V650Z" fill="url(#doorGlow)" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+        <g class="doorGlow" stroke="#ffe14d" stroke-width="7" stroke-linecap="round"><path d="M800 556V520M764 566L742 534M836 566L858 534M752 600L716 590M848 600L884 590"/></g>
+        <g class="leaf">
+          <path d="M762 650V604A38 38 0 0 1 838 604V650Z" fill="#8a3cff" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M781 650V580M800 650V568M819 650V580" stroke="#5a1fb5" stroke-width="4"/>
+          <circle cx="826" cy="628" r="5" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/>
+          <path d="M790 622v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#ffe14d" stroke-width="5" stroke-linecap="round"/>
+          <rect x="784" y="620" width="32" height="24" rx="5" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/><circle cx="800" cy="632" r="4" fill="#120a1f"/>
+        </g>
+        <rect x="750" y="530" width="100" height="126" fill="rgba(0,0,0,.001)"/>
+      </g>
+    </g>
+    <path d="M800 560V548" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/>
+    <circle id="doorGlowLamp" cx="800" cy="538" r="22" fill="#ffe14d" opacity="0" class="glow"/>
+    <circle id="doorLamp" cx="800" cy="538" r="10" fill="#4a3a6b" stroke="#120a1f" stroke-width="4"/>
+
+    <!-- oko w pniu -->
+    <g class="hot eye" data-id="eye" tabindex="0" role="button" aria-label="Oko w pniu drzewa. Kliknij po podpowiedź.">
+      <g class="fx"><g class="eyeball" style="transform-box:fill-box;transform-origin:center">
+        <ellipse cx="811" cy="476" rx="42" ry="30" fill="#fff" stroke="#120a1f" stroke-width="6"/>
+        <g id="iris"><circle cx="811" cy="476" r="20" fill="#19d3c5" stroke="#120a1f" stroke-width="4"/><circle cx="811" cy="476" r="9" fill="#120a1f"/><circle cx="805" cy="470" r="4" fill="#fff"/></g>
+        <path d="M767 450q44-34 88 0" fill="none" stroke="#120a1f" stroke-width="7" stroke-linecap="round"/>
+      </g></g>
+    </g>
+
+    <!-- skrzynka z gniazdami -->
+    <g class="hot box" data-id="box" tabindex="0" role="button" aria-label="Skrzynka z gniazdami obok bramy">
+      <g class="fx">
+        <rect x="885" y="598" width="50" height="50" rx="8" fill="#19d3c5" stroke="#120a1f" stroke-width="6"/>
+        <rect x="885" y="598" width="50" height="50" rx="8" fill="url(#halftone)"/>
+        <rect x="892" y="610" width="4.5" height="14" rx="2" fill="#120a1f"/><rect x="900" y="610" width="4.5" height="14" rx="2" fill="#120a1f"/><rect x="912" y="604" width="20" height="38" rx="4" fill="#120a1f"/><path d="M922 610v8M918 614h8" stroke="#ffe14d" stroke-width="3" stroke-linecap="round"/>
+        
+        <path d="M910 598v-10" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/>
+        <circle id="boxLampGlow" cx="910" cy="582" r="20" fill="#ffe14d" opacity="0" class="glow"/>
+        <circle id="boxLamp" cx="910" cy="582" r="9" fill="#4a3a6b" stroke="#120a1f" stroke-width="4"/>
+        <rect x="872" y="570" width="76" height="86" fill="rgba(0,0,0,.001)"/>
+      </g>
+    </g>
+    <g id="boxFruit" style="display:none"><circle cx="922" cy="620" r="22" fill="#ffe14d" opacity=".4" class="glow"/><g transform="translate(922 624) scale(.34)"><rect x="-11" y="-47" width="22" height="13" rx="3" fill="#d9d9ea" stroke="#120a1f" stroke-width="7"/><rect x="-26" y="-36" width="52" height="78" rx="10" fill="#ffe14d" stroke="#120a1f" stroke-width="7"/><path d="M-26 14H26V32Q26 42 16 42H-16Q-26 42 -26 32Z" fill="#6a2cff" stroke="#120a1f" stroke-width="7"/><path d="M5-26L-10 4H2L-5 30L13-4H1Z" fill="#ff3d9a"/></g></g>
+
+    <!-- kabel -->
+    <g id="cableWorld" style="display:none">
+      <path d="M898 626C896 668 852 668 842 632" fill="none" stroke="#120a1f" stroke-width="11" stroke-linecap="round"/>
+      <path d="M898 626C896 668 852 668 842 632" fill="none" stroke="#ffe14d" stroke-width="5" stroke-linecap="round"/>
+      <path class="cableFlow" d="M898 626C896 668 852 668 842 632" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <rect x="835" y="624" width="12" height="14" rx="3" fill="#19d3c5" stroke="#120a1f" stroke-width="3"/>
+      <circle cx="898" cy="626" r="5" fill="#19d3c5" stroke="#120a1f" stroke-width="3"/>
+    </g>
+
+    <!-- dzwonek z linką -->
+    <g class="hot bell" data-id="bell" tabindex="0" role="button" aria-label="Dzwonek z linką do pociągnięcia">
+      <g class="fx">
+        <path d="M648 362V412" stroke="#120a1f" stroke-width="7" stroke-linecap="round"/>
+        <g transform="translate(648 448)">
+          <path d="M-28 16C-28-20 -14-36 0-36C14-36 28-20 28 16Z" fill="#ffe14d" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M-36 16H36" stroke="#120a1f" stroke-width="9" stroke-linecap="round"/><path d="M-36 16H36" stroke="#ff7a2f" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="0" cy="28" r="8" fill="#ff3d9a" stroke="#120a1f" stroke-width="4"/>
+          <path d="M-14-16q-4 14-1 26" fill="none" stroke="#fff4d6" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        </g>
+        <path d="M648 484V572" stroke="#120a1f" stroke-width="6" stroke-linecap="round"/>
+        <circle id="ring" cx="648" cy="582" r="10" fill="none" stroke="#120a1f" stroke-width="9"/>
+        <circle cx="648" cy="582" r="10" fill="none" stroke="#ffe14d" stroke-width="4" id="ring2"/>
+        <rect x="610" y="400" width="76" height="200" fill="rgba(0,0,0,.001)"/>
+      </g>
+    </g>
+
+    <!-- bateria na sznurku -->
+    <path d="M1030 306V330" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/>
+    <g class="hot fruit" id="fruitHang" data-id="fruitHang" tabindex="0" role="button" aria-label="Bateria zawieszona wysoko na sznurku">
+      <g class="fx" id="fruitHangFx">
+        <g transform="translate(1030 392)">
+          <circle cx="0" cy="-60" r="8" fill="none" stroke="#120a1f" stroke-width="5"/>
+          <ellipse rx="54" ry="64" fill="#ffe14d" opacity=".28" class="glow"/>
+          <rect x="-11" y="-47" width="22" height="13" rx="3" fill="#d9d9ea" stroke="#120a1f" stroke-width="5"/>
+          <rect x="-26" y="-36" width="52" height="78" rx="10" fill="#ffe14d" stroke="#120a1f" stroke-width="6"/>
+          <path d="M-26 14H26V32Q26 42 16 42H-16Q-26 42 -26 32Z" fill="#6a2cff" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M5-26L-10 4H2L-5 30L13-4H1Z" fill="#ff3d9a" stroke="#120a1f" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M-14-30v10M-19-25h10" stroke="#120a1f" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-8 28h16" stroke="#fff4d6" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-19-22v30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+        </g>
+        <rect x="950" y="310" width="160" height="150" fill="rgba(0,0,0,.001)"/>
+      </g>
+    </g>
+
+    <!-- grzyby -->
+    <g id="mushrooms"></g>
+
+    <!-- dziura i robak -->
+    <g transform="translate(65 0)">
+      <ellipse cx="1130" cy="645" rx="64" ry="19" fill="#120a1f" stroke="#120a1f" stroke-width="8"/>
+      <g clip-path="url(#wormClip)">
+        <g class="hot worm asleep" id="wormG" data-id="worm" tabindex="0" role="button" aria-label="Śpiący robak w dziurze">
+          <g transform="translate(0 122)"><g class="fx" style="transform-box:view-box;transform-origin:1130px 640px">
+            <path d="M1130 740C1086 700 1176 650 1130 610C1100 580 1146 560 1130 530" fill="none" stroke="#120a1f" stroke-width="62" stroke-linecap="round"/>
+            <path d="M1130 740C1086 700 1176 650 1130 610C1100 580 1146 560 1130 530" fill="none" stroke="#a6ff4d" stroke-width="46" stroke-linecap="round"/>
+            <path d="M1112 660q-14 12-4 28M1152 636q14 8 6 22" fill="none" stroke="#5fc41a" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="1130" cy="516" r="42" fill="#a6ff4d" stroke="#120a1f" stroke-width="7"/>
+            <g class="open"><circle cx="1114" cy="508" r="15" fill="#fff" stroke="#120a1f" stroke-width="4"/><circle cx="1148" cy="508" r="15" fill="#fff" stroke="#120a1f" stroke-width="4"/>
+              <path id="wormSpiralL" fill="none" stroke="#120a1f" stroke-width="3"/><path id="wormSpiralR" fill="none" stroke="#120a1f" stroke-width="3"/>
+              <path d="M1112 532q18 14 36 0" fill="none" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/></g>
+            <g class="closed"><path d="M1100 510q14 12 28 0M1134 510q14 12 28 0" fill="none" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/>
+              <path d="M1118 534q12 6 24 0" fill="none" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/></g>
+            <path d="M1098 482l32-52l32 52z" fill="#ff3d9a" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M1112 462h36M1120 446h20" stroke="#ffe14d" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="1130" cy="428" r="8" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/>
+            <rect x="1070" y="410" width="120" height="260" fill="rgba(0,0,0,.001)"/>
+          </g></g>
+        </g>
+      </g>
+      <g class="zzz" id="zzz" fill="#fff4d6" stroke="#120a1f" stroke-width="3" font-family="Bangers,Impact,'Arial Black',sans-serif" paint-order="stroke">
+        <text x="1176" y="590" font-size="30">Z</text><text x="1200" y="560" font-size="38">Z</text><text x="1228" y="526" font-size="46">Z</text>
+      </g>
+    </g>
+
+    <!-- bateria na trawie (na wierzchu, żeby łatwo trafić) -->
+    <g class="hot fruit" id="fruitFloor" data-id="fruitFloor" tabindex="0" role="button" aria-label="Bateria leżąca na trawie" style="display:none">
+      <g transform="translate(1084 622) scale(.82)"><g class="fx">
+        <ellipse rx="54" ry="64" fill="#ffe14d" opacity=".28" class="glow"/>
+          <rect x="-11" y="-47" width="22" height="13" rx="3" fill="#d9d9ea" stroke="#120a1f" stroke-width="5"/>
+          <rect x="-26" y="-36" width="52" height="78" rx="10" fill="#ffe14d" stroke="#120a1f" stroke-width="6"/>
+          <path d="M-26 14H26V32Q26 42 16 42H-16Q-26 42 -26 32Z" fill="#6a2cff" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M5-26L-10 4H2L-5 30L13-4H1Z" fill="#ff3d9a" stroke="#120a1f" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M-14-30v10M-19-25h10" stroke="#120a1f" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-8 28h16" stroke="#fff4d6" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-19-22v30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+        <rect x="-90" y="-90" width="180" height="190" fill="rgba(0,0,0,.001)"/>
+      </g></g>
+    </g>
+
+    <!-- bohater -->
+    <g class="hero" id="hero" transform="translate(600 652)" pointer-events="none">
+      <ellipse cx="0" cy="3" rx="26" ry="6" fill="#120a1f" opacity=".35"/>
+      <g id="heroFlip" transform="scale(1 1)"><g transform="scale(.84)"><g class="heroAct"><g class="heroBob">
+        <g class="tail"><path d="M-14-32C-54-30-66-78-46-104" fill="none" stroke="#120a1f" stroke-width="18" stroke-linecap="round"/><path d="M-14-32C-54-30-66-78-46-104" fill="none" stroke="#9a6bff" stroke-width="10" stroke-linecap="round"/><path d="M-58-88C-52-96-48-100-46-104" fill="none" stroke="#ff3d9a" stroke-width="10" stroke-linecap="round"/></g>
+        <g class="legR"><path d="M9-24V-8" stroke="#120a1f" stroke-width="12" stroke-linecap="round"/><path d="M9-24V-8" stroke="#9a6bff" stroke-width="6" stroke-linecap="round"/><ellipse cx="13" cy="-3" rx="13" ry="7" fill="#fff4d6" stroke="#120a1f" stroke-width="4"/></g>
+        <g class="legL"><path d="M-9-24V-8" stroke="#120a1f" stroke-width="12" stroke-linecap="round"/><path d="M-9-24V-8" stroke="#9a6bff" stroke-width="6" stroke-linecap="round"/><ellipse cx="-5" cy="-3" rx="13" ry="7" fill="#fff4d6" stroke="#120a1f" stroke-width="4"/></g>
+        <path d="M-22-22C-27-50-18-63 0-65C18-63 27-50 22-22Z" fill="#9a6bff" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+        <ellipse cx="3" cy="-38" rx="11" ry="16" fill="#fff4d6"/>
+        <path d="M-24-54h10M-25-44h9M-24-34h9" stroke="#5a2fd1" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-19-62Q0-50 19-62" fill="none" stroke="#120a1f" stroke-width="13" stroke-linecap="round"/><path d="M-19-62Q0-50 19-62" fill="none" stroke="#19d3c5" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="0" cy="-54" r="5" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/>
+        <g class="armF"><path d="M14-56L30-40" stroke="#120a1f" stroke-width="12" stroke-linecap="round"/><path d="M14-56L30-40" stroke="#9a6bff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="-38" r="6.5" fill="#fff4d6" stroke="#120a1f" stroke-width="3.5"/></g>
+        <path d="M-27-106L-34-140L-8-113Z" fill="#9a6bff" stroke="#120a1f" stroke-width="5.5" stroke-linejoin="round"/><path d="M-26-115L-29-130L-16-119Z" fill="#ff8ac8"/>
+        <path d="M8-113L34-140L30-104Z" fill="#9a6bff" stroke="#120a1f" stroke-width="5.5" stroke-linejoin="round"/><path d="M14-114L28-130L26-110Z" fill="#ff8ac8"/>
+        <ellipse cx="0" cy="-88" rx="31" ry="26" fill="#9a6bff" stroke="#120a1f" stroke-width="6"/>
+        <path d="M-6-112v9M0-114v11M6-112v9" stroke="#5a2fd1" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="8" cy="-79" rx="15" ry="10" fill="#fff4d6"/>
+        <ellipse cx="-9" cy="-92" rx="8.5" ry="9.5" fill="#fff" stroke="#120a1f" stroke-width="3.5"/><ellipse cx="13" cy="-92" rx="8.5" ry="9.5" fill="#fff" stroke="#120a1f" stroke-width="3.5"/>
+        <circle cx="-6" cy="-92" r="6" fill="#a6ff4d"/><circle cx="16" cy="-92" r="6" fill="#a6ff4d"/>
+        <ellipse cx="-6" cy="-92" rx="2.4" ry="6.5" fill="#120a1f"/><ellipse cx="16" cy="-92" rx="2.4" ry="6.5" fill="#120a1f"/>
+        <path d="M3-84h10l-5 6Z" fill="#ff3d9a" stroke="#120a1f" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M8-78q-6 8-12 2M8-78q6 8 12 2" fill="none" stroke="#120a1f" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M-20-82l-26-5M-20-77l-26 2M32-82l22-5M32-77l22 2" stroke="#120a1f" stroke-width="2.6" stroke-linecap="round"/>
+      </g></g></g></g>
+    </g>
+
+    <!-- korona -->
+    <g class="crown">
+      <g stroke="#120a1f" stroke-width="7" stroke-linejoin="round">
+        <circle cx="702" cy="222" r="80" fill="#ff7a2f"/>
+        <circle cx="898" cy="228" r="86" fill="#19d3c5"/>
+        <circle cx="800" cy="172" r="108" fill="#ff3d9a"/>
+        <circle cx="800" cy="92" r="66" fill="#ffe14d"/>
+      </g>
+      <g id="crownSwirls" fill="none" stroke="#120a1f" stroke-width="5" stroke-linecap="round" opacity=".75"></g>
+      <g fill="url(#halftone)"><circle cx="800" cy="172" r="106"/><circle cx="898" cy="228" r="84"/></g>
+    </g>
+  </g>
+
+  <g id="popLayer"></g>
+</svg>
+
+<svg id="scene2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Strona 2: wnętrze pnia. Przepaść dzieli dwa brzegi. Kliknij, dokąd ma iść Mruczek, albo kliknij element sceny." style="display:none">
+  <defs>
+    <radialGradient id="bgGrad2" cx="800" cy="360" r="980" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd24d"/><stop offset=".22" stop-color="#ff5aa8"/><stop offset=".55" stop-color="#7a33e6"/><stop offset="1" stop-color="#14082e"/>
+    </radialGradient>
+    <linearGradient id="rockGrad2" x1="0" y1="700" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff7a2f"/><stop offset=".5" stop-color="#d12a8a"/><stop offset="1" stop-color="#4a1580"/></linearGradient>
+    <linearGradient id="mossGrad2" x1="0" y1="690" x2="0" y2="735" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5dfbe3"/><stop offset="1" stop-color="#15a79c"/></linearGradient>
+    <linearGradient id="abyss2" x1="0" y1="690" x2="0" y2="930" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff3d9a"/><stop offset=".5" stop-color="#6a2cff"/><stop offset="1" stop-color="#19d3c5"/></linearGradient>
+    <radialGradient id="doorGlow2" cx=".5" cy=".6" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff7a2f"/></radialGradient>
+    <pattern id="halftone2" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.6" fill="#120a1f" opacity=".34"/></pattern>
+    <pattern id="dotsLite2" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="9" cy="9" r="3" fill="#fff4d6" opacity=".14"/></pattern>
+    <radialGradient id="vig2" cx="800" cy="450" r="1000" gradientUnits="userSpaceOnUse"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0c0420" stop-opacity=".8"/></radialGradient>
+    <clipPath id="chasmClip"><rect x="760" y="690" width="240" height="260"/></clipPath>
+  </defs>
+
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#bgGrad2)"/>
+  <g id="rings2"></g>
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#dotsLite2)"/>
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#vig2)"/>
+  <g id="spores2"></g>
+
+  <!-- korzenie z sufitu -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M120 -20C90 80 150 150 120 240" stroke="#120a1f" stroke-width="34"/><path d="M120 -20C90 80 150 150 120 240" stroke="#9a4dff" stroke-width="20"/>
+    <path d="M1030 -20C1060 100 1000 170 1040 280" stroke="#120a1f" stroke-width="40"/><path d="M1030 -20C1060 100 1000 170 1040 280" stroke="#9a4dff" stroke-width="24"/>
+    <path d="M1420 -20C1390 60 1450 120 1420 190" stroke="#120a1f" stroke-width="32"/><path d="M1420 -20C1390 60 1450 120 1420 190" stroke="#9a4dff" stroke-width="18"/>
+  </g>
+
+  <!-- przepaść -->
+  <g clip-path="url(#chasmClip)"><rect x="760" y="690" width="240" height="260" fill="url(#abyss2)"/><g id="bubbles2"></g></g>
+
+  <!-- lewy brzeg -->
+  <path d="M-200 700C200 688 500 712 772 700C788 740 774 800 742 840C700 900 600 920 520 900C400 940 200 900 100 880L-200 900Z" fill="url(#rockGrad2)" stroke="#120a1f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M-200 700C200 688 500 712 772 700C788 740 774 800 742 840C700 900 600 920 520 900C400 940 200 900 100 880L-200 900Z" fill="url(#halftone2)"/>
+  <path d="M-200 698C200 686 500 710 772 698L772 730C500 744 200 720 -200 730Z" fill="url(#mossGrad2)" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+  <!-- prawy brzeg -->
+  <path d="M988 700C1200 712 1450 688 1800 700L1800 900L1500 900C1300 930 1100 900 1030 860C984 820 974 750 988 700Z" fill="url(#rockGrad2)" stroke="#120a1f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M988 700C1200 712 1450 688 1800 700L1800 900L1500 900C1300 930 1100 900 1030 860C984 820 974 750 988 700Z" fill="url(#halftone2)"/>
+  <path d="M988 698C1200 710 1450 686 1800 698L1800 730C1450 718 1200 744 988 730Z" fill="url(#mossGrad2)" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- ucho na ścianie -->
+  <g class="hot ear" data-id="ear" tabindex="0" role="button" aria-label="Wielkie ucho na ścianie. Kliknij po podpowiedź.">
+    <g class="fx">
+      <path d="M330 190C420 170 470 260 440 340C420 400 380 420 372 470C368 500 330 506 318 478C300 440 260 420 262 340C262 250 280 200 330 190Z" fill="#ffb3c7" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M334 232C390 226 416 290 396 340C384 370 350 380 346 420" fill="none" stroke="#e0527f" stroke-width="6" stroke-linecap="round"/>
+      <path id="earSpiral" fill="none" stroke="#e0527f" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="334" cy="318" rx="14" ry="20" fill="#5a1230" stroke="#120a1f" stroke-width="4"/>
+      <circle cx="346" cy="514" r="11" fill="none" stroke="#ffe14d" stroke-width="6"/>
+      <rect x="250" y="180" width="210" height="350" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- kryształy -->
+  <g class="hot crys" data-id="crysA" tabindex="0" role="button" aria-label="Różowy kryształ">
+    <g transform="translate(300 700)"><g class="fx">
+      <path d="M-52 0L-44-42L-30-30L-26 0Z" fill="#ff8ac8" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-26 0L-14-86L0-112L16-80L28 0Z" fill="#ff3d9a" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-4 0L0-108L16-80L28 0Z" fill="#ff8ac8" opacity=".6"/>
+      <path d="M-14-70l10-24" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <rect x="-60" y="-120" width="100" height="124" fill="rgba(0,0,0,.001)"/>
+    </g></g>
+  </g>
+  <g class="hot crys" data-id="crysB" tabindex="0" role="button" aria-label="Turkusowy kryształ">
+    <g transform="translate(590 700)"><g class="fx">
+      <path d="M-40 0L-36-56L-20-44L-14 0Z" fill="#7ff5ea" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-14 0L-6-70L10-96L26-60L34 0Z" fill="#19d3c5" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M6 0L10-92L26-60L34 0Z" fill="#7ff5ea" opacity=".6"/>
+      <path d="M-4-56l8-20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <rect x="-48" y="-104" width="94" height="108" fill="rgba(0,0,0,.001)"/>
+    </g></g>
+  </g>
+
+  <!-- nektar -->
+  <path d="M470 -20C450 140 495 260 470 380C462 430 478 480 470 540" fill="none" stroke="#120a1f" stroke-width="26" stroke-linecap="round"/>
+  <path d="M470 -20C450 140 495 260 470 380C462 430 478 480 470 540" fill="none" stroke="#9a4dff" stroke-width="14" stroke-linecap="round"/>
+  <g class="hot nectar" data-id="nectar" tabindex="0" role="button" aria-label="Miska pod kapiącym nektarem">
+    <g class="fx">
+      <circle cx="470" cy="556" r="17" fill="#ff3d9a" stroke="#120a1f" stroke-width="5"/>
+      <circle class="drip" cx="470" cy="578" r="6" fill="#ff3d9a" stroke="#120a1f" stroke-width="2.5"/>
+      <circle class="drip" cx="470" cy="578" r="6" fill="#ff8ac8" stroke="#120a1f" stroke-width="2.5" style="animation-delay:-.9s"/>
+      <path d="M418 672h104c0 34-22 30-52 30s-52 4-52-30z" fill="#c9a6ff" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+      <ellipse cx="470" cy="674" rx="46" ry="8" fill="#ff3d9a" stroke="#120a1f" stroke-width="3"/>
+      <rect x="410" y="530" width="120" height="180" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- słoik na półce -->
+  <rect x="140" y="616" width="100" height="14" rx="5" fill="#ff7a2f" stroke="#120a1f" stroke-width="5"/>
+  <path d="M150 630l-10 18M230 630l10 18" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/>
+  <g class="hot jar" id="jarShelf" data-id="jar" tabindex="0" role="button" aria-label="Pusty słoik na półce">
+    <g class="fx">
+      <path d="M166 614V574C166 562 172 558 176 554H204C208 558 214 562 214 574V614Z" fill="rgba(190,255,250,.45)" stroke="#120a1f" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="172" y="545" width="36" height="10" rx="3" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/>
+      <path d="M176 570v28" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <rect x="146" y="530" width="90" height="94" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- kwiat-łakomczuch -->
+  <g class="hot flower" id="flowerG" data-id="flower" tabindex="0" role="button" aria-label="Głodny kwiat z zamkniętym pąkiem">
+    <g class="fx"><g class="idleFlower">
+      <path d="M690 700C656 650 734 620 700 556" fill="none" stroke="#120a1f" stroke-width="32" stroke-linecap="round"/>
+      <path d="M690 700C656 650 734 620 700 556" fill="none" stroke="#7cff4d" stroke-width="18" stroke-linecap="round"/>
+      <path d="M676 660C632 650 620 616 636 596C660 604 676 628 676 660Z" fill="#7cff4d" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+      <g transform="translate(700 556)">
+        <ellipse cx="0" cy="-48" rx="48" ry="42" fill="#5a0f33" stroke="#120a1f" stroke-width="6"/>
+        <path d="M-30-30q30 30 60 0" fill="none" stroke="#ff8ac8" stroke-width="9" stroke-linecap="round"/>
+        <g id="fluteMouth" transform="translate(0 -44) rotate(-24)"><rect x="-34" y="-7" width="68" height="14" rx="6" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/><circle cx="-16" cy="0" r="3" fill="#120a1f"/><circle cx="0" cy="0" r="3" fill="#120a1f"/><circle cx="16" cy="0" r="3" fill="#120a1f"/></g>
+        <g class="petalL"><path d="M0 0C-52-8-58-92 4-116C22-98 14-30 0 0Z" fill="#ff3d9a" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M0 0C-52-8-58-92 4-116C22-98 14-30 0 0Z" fill="url(#halftone2)"/>
+          <circle cx="-22" cy="-66" r="10" fill="#fff" stroke="#120a1f" stroke-width="4"/><circle cx="-19" cy="-64" r="4.5" fill="#120a1f"/><path d="M-34-82l24 8" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/></g>
+        <g class="petalR"><path d="M0 0C52-8 58-92-4-116C-22-98-14-30 0 0Z" fill="#ff7a2f" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M0 0C52-8 58-92-4-116C-22-98-14-30 0 0Z" fill="url(#halftone2)"/>
+          <circle cx="22" cy="-66" r="10" fill="#fff" stroke="#120a1f" stroke-width="4"/><circle cx="19" cy="-64" r="4.5" fill="#120a1f"/><path d="M34-82l-24 8" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/></g>
+      </g>
+      <rect x="630" y="430" width="140" height="272" fill="rgba(0,0,0,.001)"/>
+    </g></g>
+  </g>
+
+  <!-- gąsienica zwinięta w kłębek -->
+  <g class="catSway" id="catSway">
+    <path d="M880 -40V330" stroke="#120a1f" stroke-width="6" stroke-linecap="round"/>
+    <g class="hot cat" id="catG" data-id="cat" tabindex="0" role="button" aria-label="Śpiąca gąsienica zwinięta w kłębek nad przepaścią">
+      <g class="fx" id="catFx">
+        <g transform="translate(880 420)">
+          <circle r="96" fill="#ff3d9a" stroke="#120a1f" stroke-width="8"/>
+          <circle r="74" fill="#ffe14d" stroke="#120a1f" stroke-width="5"/>
+          <circle r="52" fill="#19d3c5" stroke="#120a1f" stroke-width="5"/>
+          <circle r="30" fill="#ff3d9a" stroke="#120a1f" stroke-width="5"/>
+          <circle r="96" fill="url(#halftone2)"/>
+          <path d="M-46-14q12 12 24 0M22-14q12 12 24 0" fill="none" stroke="#120a1f" stroke-width="6" stroke-linecap="round"/>
+          <path d="M-14 24q14 10 28 0" fill="none" stroke="#120a1f" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="-60" cy="10" r="12" fill="#ff8ac8" opacity=".6"/><circle cx="60" cy="10" r="12" fill="#ff8ac8" opacity=".6"/>
+          <path d="M-24-92l-14-40M24-92l14-40" stroke="#120a1f" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="-40" cy="-136" r="9" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/><circle cx="40" cy="-136" r="9" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/>
+          <rect x="-110" y="-150" width="220" height="260" fill="rgba(0,0,0,.001)"/>
+        </g>
+        <g class="zzz" fill="#fff4d6" stroke="#120a1f" stroke-width="3" font-family="Bangers,Impact,'Arial Black',sans-serif" paint-order="stroke" id="zzz2">
+          <text x="960" y="380" font-size="30">Z</text><text x="986" y="348" font-size="38">Z</text><text x="1016" y="312" font-size="46">Z</text>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- most z gąsienicy -->
+  <g id="bridge" style="display:none"></g>
+
+  <!-- klucz -->
+  <g class="hot key" id="keyW" data-id="key" tabindex="0" role="button" aria-label="Klucz ze spiralą leżący na brzegu" style="display:none">
+    <g transform="translate(735 680)"><g class="fx">
+      <circle cx="4" cy="-14" r="34" fill="#ffe14d" opacity=".35" class="glow"/>
+      <rect x="-6" y="-18" width="44" height="9" rx="3" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/>
+      <path d="M26-10v11M34-10v8" stroke="#120a1f" stroke-width="5" stroke-linecap="round"/><path d="M26-10v11M34-10v8" stroke="#ffe14d" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="-14" cy="-14" r="15" fill="#ffe14d" stroke="#120a1f" stroke-width="5"/>
+      <circle cx="-14" cy="-14" r="6" fill="#120a1f"/>
+      <circle cx="4" cy="-14" r="44" fill="rgba(0,0,0,.001)"/>
+    </g></g>
+  </g>
+
+  <!-- dom -->
+  <g class="hot home" id="homeG" data-id="home" tabindex="0" role="button" aria-label="Okrągłe drzwi domu Mruczka. Zamknięte na klucz.">
+    <g class="fx">
+      <circle cx="1330" cy="620" r="104" fill="#3a1d6b" stroke="#120a1f" stroke-width="8"/>
+      <circle cx="1330" cy="620" r="104" fill="url(#halftone2)"/>
+      <circle cx="1330" cy="620" r="80" fill="url(#doorGlow2)" stroke="#120a1f" stroke-width="7"/>
+      <g class="leaf">
+        <circle cx="1330" cy="620" r="80" fill="#19d3c5" stroke="#120a1f" stroke-width="7"/>
+        <path d="M1290 548V692M1330 540V700M1370 548V692" stroke="#0f9a90" stroke-width="5"/>
+        <path d="M1250 590h40M1250 650h40" stroke="#120a1f" stroke-width="9" stroke-linecap="round"/><path d="M1250 590h40M1250 650h40" stroke="#ffe14d" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="1372" cy="624" r="15" fill="#ffe14d" stroke="#120a1f" stroke-width="5"/><path id="homeSpiral" fill="none" stroke="#120a1f" stroke-width="2.5"/>
+      </g>
+      <rect x="1290" y="478" width="80" height="34" rx="8" fill="#ffe14d" stroke="#120a1f" stroke-width="5"/>
+      <text x="1330" y="504" text-anchor="middle" font-size="26" font-family="Bangers,Impact,'Arial Black',sans-serif" fill="#120a1f">DOM</text>
+      <rect x="1226" y="506" width="210" height="196" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <g id="heroLayer2"></g>
+  <g id="popLayer2"></g>
+</svg>
+<svg id="scene3" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Strona 3: pracownia w domu Mruczka. Jest ciemno, bo lampa nie działa. Kliknij, dokąd ma iść Mruczek, albo kliknij element sceny." style="display:none">
+  <defs>
+    <radialGradient id="bgGrad3" cx="900" cy="300" r="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffa24d"/><stop offset=".3" stop-color="#d12a8a"/><stop offset=".65" stop-color="#6a2cff"/><stop offset="1" stop-color="#14082e"/></radialGradient>
+    <linearGradient id="floorGrad3" x1="0" y1="700" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff7a2f"/><stop offset="1" stop-color="#5a1a7a"/></linearGradient>
+    <pattern id="halftone3" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.6" fill="#120a1f" opacity=".34"/></pattern>
+    <pattern id="dots3" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="9" cy="9" r="3" fill="#fff4d6" opacity=".14"/></pattern>
+    <radialGradient id="glow3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe14d" stop-opacity=".5"/><stop offset="1" stop-color="#ffe14d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sky3" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#19d3c5"/><stop offset="1" stop-color="#3a1d9a"/></radialGradient>
+  </defs>
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#bgGrad3)"/>
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#dots3)"/>
+  <g opacity=".3" fill="none" stroke="#fff4d6" stroke-width="8"><circle cx="1180" cy="300" r="150"/><circle cx="1180" cy="300" r="110"/><circle cx="1180" cy="300" r="70"/><circle cx="560" cy="300" r="130" /><circle cx="560" cy="300" r="90"/></g>
+  <!-- okno -->
+  <g><circle cx="300" cy="250" r="104" fill="#120a1f"/><circle cx="300" cy="250" r="92" fill="url(#sky3)"/><circle cx="262" cy="214" r="5" fill="#fff4d6"/><circle cx="340" cy="190" r="4" fill="#fff4d6"/><circle cx="330" cy="290" r="3" fill="#fff4d6"/><path d="M214 310Q300 250 386 310Q360 340 300 345Q240 340 214 310Z" fill="#6a2cff" stroke="#120a1f" stroke-width="5"/><path d="M300 158V342M208 250H392" stroke="#120a1f" stroke-width="7"/><circle cx="300" cy="250" r="92" fill="none" stroke="#ffe14d" stroke-width="8"/></g>
+  <!-- podłoga -->
+  <rect x="-1200" y="700" width="4000" height="1400" fill="url(#floorGrad3)"/>
+  <rect x="-1200" y="700" width="4000" height="14" fill="#120a1f"/>
+  <g stroke="#120a1f" stroke-width="5" opacity=".45"><path d="M-1200 780H2800M-1200 850H2800"/><path d="M200 714V900M560 714V780M900 780V900M1260 714V780M1500 780V900"/></g>
+  <rect x="-1200" y="-1200" width="4000" height="3300" fill="url(#halftone3)" opacity=".25" pointer-events="none"/>
+  <rect id="dark3" x="-1200" y="-1200" width="4000" height="3300" fill="#080216" opacity=".55" pointer-events="none"/>
+
+  <!-- tuba podpowiedzi -->
+  <g class="hot h3 tuba" id="tubaG" data-id="tuba" tabindex="0" role="button" aria-label="Tuba do szeptania. Podpowiada, co robić dalej.">
+    <g class="fx">
+      <path d="M110 410L186 440V500L110 530Z" fill="#ffe14d" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+      <ellipse cx="110" cy="470" rx="22" ry="62" fill="#ff7a2f" stroke="#120a1f" stroke-width="7"/><ellipse cx="110" cy="470" rx="10" ry="40" fill="#120a1f"/>
+      <path d="M186 470H226Q250 470 250 500V610" fill="none" stroke="#120a1f" stroke-width="22" stroke-linecap="round"/><path d="M186 470H226Q250 470 250 500V610" fill="none" stroke="#ffe14d" stroke-width="10" stroke-linecap="round"/>
+      <rect x="70" y="400" width="190" height="230" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- skrzynka z narzędziami -->
+  <g class="hot h3 toolbox" id="toolboxG" data-id="toolbox" tabindex="0" role="button" aria-label="Skrzynka z narzędziami">
+    <g class="fx">
+      <rect x="226" y="646" width="104" height="54" rx="6" fill="#19d3c5" stroke="#120a1f" stroke-width="7"/>
+      <rect x="226" y="646" width="104" height="54" rx="6" fill="url(#halftone3)"/>
+      <path d="M250 646V630Q250 618 262 618H294Q306 618 306 630V646" fill="none" stroke="#120a1f" stroke-width="8"/>
+      <rect x="264" y="660" width="28" height="14" rx="3" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/>
+      <path d="M226 668H330" stroke="#120a1f" stroke-width="5"/>
+      <g id="toolOpen" style="display:none"><path d="M226 646L214 610H342L330 646Z" fill="#0f9a90" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/></g>
+      <rect x="200" y="600" width="156" height="110" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- taboret -->
+  <g id="stoolMove">
+    <g class="hot h3 stool" id="stoolG" data-id="stool" tabindex="0" role="button" aria-label="Taboret">
+      <g class="fx">
+        <path d="M376 650L362 700M424 650L438 700M400 652V700" stroke="#120a1f" stroke-width="12" stroke-linecap="round"/><path d="M376 650L362 700M424 650L438 700M400 652V700" stroke="#ff7a2f" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="400" cy="646" rx="50" ry="14" fill="#ffe14d" stroke="#120a1f" stroke-width="7"/>
+        <rect x="340" y="610" width="120" height="96" fill="rgba(0,0,0,.001)"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- półka z serem -->
+  <g class="hot h3 shelf" id="shelfG" data-id="shelf" tabindex="0" role="button" aria-label="Wysoka półka. Leży na niej ser.">
+    <g class="fx">
+      <path d="M470 410L470 470M570 410L570 470" stroke="#120a1f" stroke-width="10"/>
+      <rect x="440" y="396" width="160" height="18" rx="4" fill="#ff7a2f" stroke="#120a1f" stroke-width="6"/>
+      <g id="cheeseShelf"><path d="M486 394L554 394L554 356Q520 350 486 394Z" fill="#ffe14d" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/><circle cx="512" cy="378" r="6" fill="#ff9a2f"/><circle cx="535" cy="384" r="4.5" fill="#ff9a2f"/><circle cx="528" cy="366" r="3.5" fill="#ff9a2f"/></g>
+      <rect x="430" y="330" width="180" height="150" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- skrzynia zabita gwoździami -->
+  <g class="hot h3 crate" id="crateG" data-id="crate" tabindex="0" role="button" aria-label="Skrzynia zabita gwoździami">
+    <g class="fx">
+      <rect x="590" y="620" width="100" height="80" rx="4" fill="#d99a4a" stroke="#120a1f" stroke-width="7"/>
+      <path d="M590 640H690M590 680H690" stroke="#120a1f" stroke-width="5"/>
+      <path d="M594 624L686 696M686 624L594 696" stroke="#8a5a28" stroke-width="9"/>
+      <g id="crateNails"><circle cx="600" cy="630" r="4" fill="#d9d9ea" stroke="#120a1f" stroke-width="2"/><circle cx="680" cy="630" r="4" fill="#d9d9ea" stroke="#120a1f" stroke-width="2"/><circle cx="600" cy="690" r="4" fill="#d9d9ea" stroke="#120a1f" stroke-width="2"/><circle cx="680" cy="690" r="4" fill="#d9d9ea" stroke="#120a1f" stroke-width="2"/></g>
+      <g id="crateBulbIn" style="display:none"><circle cx="640" cy="652" r="18" fill="#fff4d6" stroke="#120a1f" stroke-width="5"/><circle cx="640" cy="652" r="34" fill="url(#glow3)"/></g>
+      <g id="crateLid" style="display:none"><path d="M584 622L630 576L696 586L690 620Z" fill="#b87a30" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/></g>
+      <rect x="570" y="570" width="140" height="140" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- drabina -->
+  <g class="hot h3 ladder" id="ladderG" data-id="ladder" tabindex="0" role="button" aria-label="Drabina leży na podłodze">
+    <g class="fx">
+      <g id="ladderLie">
+        <path d="M730 676H890M730 694H890" stroke="#120a1f" stroke-width="13" stroke-linecap="round"/><path d="M730 676H890M730 694H890" stroke="#ffe14d" stroke-width="6" stroke-linecap="round"/>
+        <path d="M762 676V694M794 676V694M826 676V694M858 676V694" stroke="#120a1f" stroke-width="7"/>
+        <rect x="716" y="650" width="190" height="56" fill="rgba(0,0,0,.001)"/>
+      </g>
+      <g id="ladderUp" style="display:none">
+        <g id="ladderUpFx" style="transform-box:view-box;transform-origin:935px 700px">
+          <path d="M900 700L912 350M972 700L960 350" stroke="#120a1f" stroke-width="15" stroke-linecap="round"/><path d="M900 700L912 350M972 700L960 350" stroke="#ffe14d" stroke-width="7" stroke-linecap="round"/>
+          <path d="M904 650H968M906 590H966M908 530H964M910 470H962M911 410H961" stroke="#120a1f" stroke-width="9" stroke-linecap="round"/>
+        </g>
+        <rect x="880" y="340" width="110" height="370" fill="rgba(0,0,0,.001)"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- lampa -->
+  <g class="hot h3 lamp" id="lampG" data-id="lamp" tabindex="0" role="button" aria-label="Lampa pod sufitem. Żarówka jest przepalona.">
+    <g class="fx">
+      <path d="M936 -40V236" stroke="#120a1f" stroke-width="8"/>
+      <circle id="lampGlow" cx="936" cy="330" r="300" fill="url(#glow3)" style="display:none" pointer-events="none"/>
+      <path d="M886 304L912 236H960L986 304Z" fill="#ff3d9a" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M886 304L912 236H960L986 304Z" fill="url(#halftone3)"/>
+      <rect x="922" y="298" width="28" height="14" fill="#8a8aa0" stroke="#120a1f" stroke-width="5"/>
+      <g id="bulbBurnt"><circle cx="936" cy="332" r="23" fill="#4a4660" stroke="#120a1f" stroke-width="6"/><path d="M924 322l10 8-6 8 10 6" fill="none" stroke="#120a1f" stroke-width="3" stroke-linecap="round"/><path d="M944 318q6-18-4-28" fill="none" stroke="#9a96b8" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>
+      <g id="bulbNew" style="display:none"><circle id="bulbNewC" cx="936" cy="332" r="23" fill="#d9d4c0" stroke="#120a1f" stroke-width="6"/><path d="M928 336Q936 322 944 336" fill="none" stroke="#120a1f" stroke-width="2.5"/></g>
+      <rect x="866" y="220" width="140" height="150" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- biurko z szufladą i myszą -->
+  <g class="hot h3 drawer" id="drawerG" data-id="drawer" tabindex="0" role="button" aria-label="Biurko z szufladą">
+    <g class="fx">
+      <path d="M1000 580V700M1120 580V700" stroke="#120a1f" stroke-width="12"/><path d="M1000 580V700M1120 580V700" stroke="#ff7a2f" stroke-width="5"/>
+      <rect x="978" y="556" width="164" height="24" rx="5" fill="#ffe14d" stroke="#120a1f" stroke-width="7"/>
+      <rect x="1010" y="580" width="100" height="56" rx="4" fill="#d12a8a" stroke="#120a1f" stroke-width="7"/>
+      <g id="drawerFront"><rect x="1018" y="588" width="84" height="40" rx="4" fill="#ff5aa8" stroke="#120a1f" stroke-width="5"/><circle cx="1060" cy="608" r="7" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/></g>
+      <g id="drawerOpenG" style="display:none"><path d="M1010 636L1000 668H1120L1110 636Z" fill="#ff5aa8" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/><g id="fuseInDrawer"><rect x="1042" y="640" width="36" height="14" rx="4" fill="#d8fffb" stroke="#120a1f" stroke-width="5"/><rect x="1038" y="642" width="8" height="10" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/><rect x="1074" y="642" width="8" height="10" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/></g></g>
+      <rect x="966" y="520" width="190" height="190" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+  <g class="hot h3 mouse" id="mouseG" data-id="mouse" tabindex="0" role="button" aria-label="Głodna mysz pilnuje szuflady">
+    <g id="mouseMove" transform="translate(1060 536)">
+      <g class="fx">
+        <path d="M24 6Q54 6 50-22" fill="none" stroke="#120a1f" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="0" cy="-2" rx="30" ry="19" fill="#cfcfe6" stroke="#120a1f" stroke-width="6"/>
+        <circle cx="-26" cy="-4" r="14" fill="#cfcfe6" stroke="#120a1f" stroke-width="5"/>
+        <circle cx="-22" cy="-20" r="9" fill="#ff8ac8" stroke="#120a1f" stroke-width="4"/>
+        <circle cx="-34" cy="-6" r="3.5" fill="#120a1f"/><circle cx="-41" cy="0" r="3.5" fill="#ff3d9a"/>
+        <path d="M-40 4l-14 2M-40 8l-12 8" stroke="#120a1f" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="-60" y="-34" width="130" height="64" fill="rgba(0,0,0,.001)"/>
+      </g>
+    </g>
+  </g>
+  <!-- norka -->
+  <g pointer-events="none"><path d="M1150 700Q1150 662 1176 662Q1202 662 1202 700Z" fill="#120a1f" stroke="#120a1f" stroke-width="6"/><g id="holeEyes" style="display:none"><circle cx="1170" cy="684" r="4" fill="#ffe14d"/><circle cx="1184" cy="684" r="4" fill="#ffe14d"/></g></g>
+
+  <!-- skrzynka bezpieczników -->
+  <g class="hot h3 fusebox" id="fuseboxG" data-id="fusebox" tabindex="0" role="button" aria-label="Skrzynka bezpieczników. Brakuje jednego bezpiecznika.">
+    <g class="fx">
+      <rect x="1226" y="380" width="104" height="132" rx="8" fill="#8a8aa0" stroke="#120a1f" stroke-width="7"/>
+      <rect x="1226" y="380" width="104" height="132" rx="8" fill="url(#halftone3)"/>
+      <rect x="1242" y="398" width="72" height="96" rx="4" fill="#2a1b4a" stroke="#120a1f" stroke-width="5"/>
+      <rect x="1252" y="412" width="14" height="30" rx="3" fill="#d8fffb" stroke="#120a1f" stroke-width="3"/><rect x="1290" y="412" width="14" height="30" rx="3" fill="#d8fffb" stroke="#120a1f" stroke-width="3"/>
+      <rect x="1262" y="452" width="14" height="30" rx="3" fill="#120a1f" stroke="#ff3d9a" stroke-width="3" stroke-dasharray="5 4" id="fuseGap"/>
+      <g id="fuseHere" style="display:none"><rect x="1264" y="450" width="12" height="34" rx="3" fill="#d8fffb" stroke="#120a1f" stroke-width="3"/><rect x="1264" y="450" width="12" height="12" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/></g>
+      <path d="M1296 454h14M1296 468h14M1296 482h14" stroke="#120a1f" stroke-width="3"/>
+      <rect x="1206" y="360" width="144" height="170" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <!-- główny włącznik -->
+  <g class="hot h3 swit" id="switchG" data-id="swit" tabindex="0" role="button" aria-label="Główny włącznik prądu">
+    <g class="fx">
+      <rect x="1370" y="410" width="60" height="110" rx="10" fill="#fff4d6" stroke="#120a1f" stroke-width="7"/>
+      <rect x="1388" y="428" width="24" height="74" rx="8" fill="#120a1f"/>
+      <g id="leverG"><g id="lever" style="transform-box:view-box;transform-origin:1400px 465px"><rect x="1392" y="446" width="16" height="30" rx="6" fill="#ff3d9a" stroke="#fff4d6" stroke-width="3"/></g></g>
+      <text x="1400" y="404" text-anchor="middle" font-size="24" font-family="Bangers,Impact,'Arial Black',sans-serif" fill="#120a1f" stroke="#fff4d6" stroke-width="5" paint-order="stroke">PRĄD</text>
+      <rect x="1346" y="380" width="108" height="156" fill="rgba(0,0,0,.001)"/>
+    </g>
+  </g>
+
+  <g id="heroLayer3"></g>
+  <g id="popLayer3"></g>
+</svg>
+<div class="wipe" id="wipe"></div>
+
+<div class="hud">
+  <div class="top">
+    <div class="inv" aria-label="Plecak Mruczka"><b>PLECAK</b><div class="slot" id="slot0"></div><div class="slot" id="slot1"></div><div class="slot" id="slot2"></div></div>
+    <button class="btn" id="mute" type="button" aria-pressed="false">DŹWIĘK: WŁ.</button>
+  </div>
+  <div class="bottom"><div class="hint" id="hint">Brama w pniu nie ma prądu. Kliknij, dokąd ma iść Mruczek.</div><div class="sr" id="status" role="status" aria-live="polite"></div></div>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="card">
+    <h1 class="title">Wyspa<br>Szeptów</h1>
+    <p class="lead">Mruczek chce wrócić do domu, ale brama w pniu nie ma prądu. Kliknij, dokąd ma iść. Pociągnij, wskocz, poszukaj. Jeśli się zgubisz, kliknij oko w drzewie.</p>
+    <button class="btn" id="start" type="button">WEJDŹ</button>
+    <p class="lead small">Zalecane ze słuchawkami. Muzyka włączy się po kliknięciu.</p>
+  </div>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <div class="card">
+    <h2 class="title" style="font-size:clamp(2.4rem,9vw,5rem)">Mruczek<br>w domu</h2>
+    <p class="lead">Bezpiecznik wskoczył, nowa żarówka się rozjarzyła i dom Mruczka znów świeci. To koniec próbki: trzy strony.</p>
+    <button class="btn" id="again" type="button">OD NOWA</button>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var P={ink:'#120a1f',pink:'#ff3d9a',yellow:'#ffe14d',teal:'#19d3c5',orange:'#ff7a2f',cream:'#fff4d6',violet:'#6a2cff',green:'#a6ff4d'};
+var svg=document.getElementById('scene');var scene=1;
+function $(id){return document.getElementById(id)}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function mulberry(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=mulberry(11);
+function spiral(cx,cy,r,turns){var d='',st=Math.round(turns*22);for(var i=0;i<=st;i++){var a=i/22*2*Math.PI,rr=r*i/st;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return d}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function frame(){return new Promise(function(r){requestAnimationFrame(r)})}
+function tween(ms,fn){return new Promise(function(res){var t0=performance.now();(function f(now){var t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else res()})(t0);requestAnimationFrame(function g(now){})})}
+function easeOut(t){return 1-(1-t)*(1-t)}
+function show(n){n.style.display=''}function hide(n){n.style.display='none'}
+
+/* ---------- tło generowane ---------- */
+(function(){
+  var burst=$('burst'),N=32,cx=800,cy=420,Rr=2600;
+  for(var i=0;i<N;i++){var a0=i*2*Math.PI/N,a1=a0+Math.PI/N;
+    el('path',{d:'M'+cx+' '+cy+'L'+(cx+Rr*Math.cos(a0))+' '+(cy+Rr*Math.sin(a0))+'L'+(cx+Rr*Math.cos(a1))+' '+(cy+Rr*Math.sin(a1))+'Z',fill:i%2?'#6a2cff':'#ffe14d',opacity:i%2?.24:.14},burst)}
+  var rings=$('rings'),pal=[P.teal,P.yellow,P.pink,P.cream];
+  for(var j=0;j<12;j++)el('circle',{cx:cx,cy:cy,r:170+j*125,fill:'none',stroke:pal[j%4],'stroke-width':12,'stroke-dasharray':(34+j*9)+' '+(26+j*4),opacity:.3},rings);
+  var st=$('stars');
+  for(var k=0;k<26;k++){var x=-100+R()*1800,y=-80+R()*760,s=6+R()*12;
+    var g=el('path',{class:'star',d:'M0 '+(-s)+'Q0 0 '+s+' 0Q0 0 0 '+s+'Q0 0 '+(-s)+' 0Q0 0 0 '+(-s)+'Z',transform:'translate('+x.toFixed(0)+' '+y.toFixed(0)+')',fill:P.cream,stroke:P.ink,'stroke-width':1.5},st);
+    g.style.animationDelay=(-R()*3).toFixed(2)+'s'}
+  var cs=$('crownSwirls');
+  [[800,172,70,2.4],[702,222,50,2],[898,228,56,2.2],[800,92,38,1.8]].forEach(function(c){el('path',{d:spiral(c[0],c[1],c[2],c[3])},cs)});
+  $('wormSpiralL').setAttribute('d',spiral(1114,508,9,2));
+  $('wormSpiralR').setAttribute('d',spiral(1148,508,9,2));
+})();
+
+/* ---------- grzyby ---------- */
+var MUSH={m1:{x:440,base:642,s:.76,i:0},m3:{x:540,base:646,s:.88,i:1},m2:{x:1030,base:646,s:1,i:2,big:true}};
+(function(){
+  var host=$('mushrooms');
+  var cols={m1:[P.pink,P.cream],m3:[P.orange,P.cream],m2:[P.teal,P.yellow]};
+  Object.keys(MUSH).forEach(function(id){
+    var m=MUSH[id];m.top=m.base-136.5*m.s;
+    var g=el('g',{class:'hot mush','data-id':id,tabindex:0,role:'button','aria-label':'Grzyb',transform:'translate('+m.x+' '+m.base+') scale('+m.s+')'},host);
+    var fx=el('g',{class:'fx'},g),idle=el('g',{class:'idleMush'},fx);
+    idle.style.animationDelay=(-R()*3).toFixed(1)+'s';
+    idle.innerHTML=
+     '<path d="M-15 2C-13-36-9-58-12-82L12-82C9-58 13-36 15 2Z" fill="#fff4d6" stroke="#120a1f" stroke-width="6" stroke-linejoin="round"/>'+
+     '<path d="M-70-78C-72-156 72-156 70-78C40-64-40-64-70-78Z" fill="'+cols[id][0]+'" stroke="#120a1f" stroke-width="7" stroke-linejoin="round"/>'+
+     '<path d="M-70-78C-72-156 72-156 70-78C40-64-40-64-70-78Z" fill="url(#halftone)"/>'+
+     '<circle cx="-30" cy="-110" r="11" fill="'+cols[id][1]+'" stroke="#120a1f" stroke-width="3.5"/><circle cx="22" cy="-126" r="9" fill="'+cols[id][1]+'" stroke="#120a1f" stroke-width="3.5"/><circle cx="42" cy="-98" r="7" fill="'+cols[id][1]+'" stroke="#120a1f" stroke-width="3.5"/>'+
+     '<path d="M-52-112q4-18 24-26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>'+
+     '<circle cx="-5" cy="-48" r="3.5" fill="#120a1f"/><circle cx="6" cy="-48" r="3.5" fill="#120a1f"/>'+
+     '<rect x="-84" y="-170" width="168" height="190" fill="rgba(0,0,0,.001)"/>';
+  });
+})();
+
+/* ---------- dźwięk ---------- */
+var ctx=null,master=null,bus=null,muted=false,noiseBuf=null;
+var SCALE=[220,261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99];
+function startAudio(){
+  if(ctx)return;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{
+    ctx=new AC();
+    master=ctx.createGain();master.gain.value=muted?0:.7;master.connect(ctx.destination);
+    var comp=ctx.createDynamicsCompressor();comp.connect(master);
+    bus=ctx.createGain();bus.gain.value=.9;bus.connect(comp);
+    var dl=ctx.createDelay(1);dl.delayTime.value=.43;
+    var fb=ctx.createGain();fb.gain.value=.42;
+    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;
+    var wet=ctx.createGain();wet.gain.value=.5;
+    bus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(comp);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+    var ch=noiseBuf.getChannelData(0);for(var i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+    var dg=ctx.createGain();dg.gain.value=.11;dg.connect(comp);
+    var f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=260;f.Q.value=4;f.connect(dg);
+    [[55,'sawtooth'],[55.55,'sawtooth'],[110.2,'sine'],[82.4,'triangle']].forEach(function(o){var s=ctx.createOscillator();s.type=o[1];s.frequency.value=o[0];s.connect(f);s.start()});
+    var lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.07;lg.gain.value=140;lfo.connect(lg);lg.connect(f.frequency);lfo.start();
+    var lfo2=ctx.createOscillator(),lg2=ctx.createGain();lfo2.frequency.value=.11;lg2.gain.value=.05;lfo2.connect(lg2);lg2.connect(dg.gain);lfo2.start();
+    ambient();
+  }catch(e){ctx=null}
+}
+function tone(f,o){
+  if(!ctx)return;o=o||{};
+  var d=o.d||.3,g=o.g||.2,at=o.at||0,f2=o.f2||f,t=ctx.currentTime+at;
+  var s=ctx.createOscillator(),v=ctx.createGain();s.type=o.type||'sine';
+  s.frequency.setValueAtTime(f,t);if(f2!==f)s.frequency.exponentialRampToValueAtTime(f2,t+d);
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(v);v.connect(bus);s.start(t);s.stop(t+d+.05);
+}
+function noise(d,from,to,g){
+  if(!ctx||!noiseBuf)return;
+  var t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;
+  var b=ctx.createBiquadFilter();b.type='bandpass';b.Q.value=3;
+  b.frequency.setValueAtTime(from,t);b.frequency.exponentialRampToValueAtTime(to,t+d);
+  var v=ctx.createGain();v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+.03);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(b);b.connect(v);v.connect(bus);s.start(t);s.stop(t+d+.05);
+}
+function bellTone(f,g,d){var det=1+(Math.random()-.5)*.03;tone(f*det,{d:d||2.2,g:g});tone(f*det*2.76,{d:(d||2.2)*.4,g:g*.35})}
+function ambient(){
+  if(!ctx)return;
+  var f=SCALE[(Math.random()*SCALE.length)|0];
+  bellTone(f,.05+Math.random()*.04);
+  if(Math.random()<.35)bellTone(f*1.5,.03,1.6);
+  if(Math.random()<.18)tone(f/2,{type:'sawtooth',f2:f/2*1.06,d:2.6,g:.018});
+  setTimeout(ambient,1300+Math.random()*2800);
+}
+var SFX={
+  step:function(){tone(140+Math.random()*30,{f2:80,type:'triangle',d:.07,g:.05})},
+  hop:function(){tone(260,{f2:620,type:'triangle',d:.18,g:.14})},
+  mush:function(i){var f=[392,523.25,659.25][i];tone(f*1.5,{f2:f*.9,type:'triangle',d:.35,g:.22});tone(f*3,{d:.25,g:.07})},
+  eye:function(){tone(190,{f2:80,d:.28,g:.3});tone(1200,{f2:400,d:.12,g:.1,at:.3})},
+  moon:function(){if(!ctx)return;var t=ctx.currentTime,s=ctx.createOscillator(),l=ctx.createOscillator(),lg=ctx.createGain(),v=ctx.createGain(),fl=ctx.createBiquadFilter();
+    s.type='sawtooth';s.frequency.value=260;l.frequency.value=9;lg.gain.value=40;l.connect(lg);lg.connect(s.frequency);fl.type='lowpass';fl.frequency.value=900;
+    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.13,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+.9);
+    s.connect(fl);fl.connect(v);v.connect(bus);s.start(t);l.start(t);s.stop(t+1);l.stop(t+1)},
+  fish:function(){tone(380,{f2:980,d:.22,g:.2});tone(520,{f2:1300,d:.2,g:.14,at:.12});tone(900,{f2:300,d:.5,g:.1,at:.6})},
+  plop:function(){tone(900,{f2:200,d:.5,g:.18});tone(150,{f2:70,d:.25,g:.35,at:.5})},
+  worm:function(){noise(.5,900,5200,.22);tone(700,{f2:1500,type:'triangle',d:.18,g:.16,at:.15});tone(500,{f2:260,type:'triangle',d:.3,g:.12,at:.9})},
+  yawn:function(){tone(300,{f2:120,type:'sawtooth',d:.9,g:.09})},
+  spit:function(){noise(.25,600,3000,.25);tone(220,{f2:520,type:'square',d:.15,g:.08})},
+  bell:function(){bellTone(196,.28,2.8);bellTone(293.66,.1,2)},
+  click:function(){tone(1500,{f2:700,type:'square',d:.06,g:.1});tone(900,{type:'square',d:.05,g:.08,at:.08})},
+  nope:function(){tone(150,{type:'square',d:.12,g:.1});tone(120,{type:'square',d:.16,g:.1,at:.14})},
+  power:function(){tone(90,{f2:1400,type:'sawtooth',d:1,g:.12});noise(.8,400,7000,.18);[392,523.25,659.25,784].forEach(function(f,i){bellTone(f,.12,1.6)})},
+  creak:function(){tone(90,{f2:150,type:'sawtooth',d:1,g:.08});tone(110,{f2:70,type:'sawtooth',d:.8,g:.06,at:.3})},
+  zap:function(){var f=300+Math.random()*900;tone(f,{f2:f*(Math.random()<.5?.4:2),type:'square',d:.12,g:.05})}
+};
+
+/* ---------- komiksowe dymki ---------- */
+var popLayer=$('popLayer');
+function burstPath(r1,r2,n){var d='';for(var i=0;i<n*2;i++){var a=i*Math.PI/n,r=(i%2?r1:r2)*(.9+Math.random()*.2);d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)*.62).toFixed(1)}return d+'Z'}
+function pop(x,y,text,fill){
+  x=Math.max(130,Math.min(1470,x));y=Math.max(70,Math.min(840,y));
+  var g=el('g',{transform:'translate('+x+' '+y+')','pointer-events':'none'},popLayer);
+  var inner=el('g',{class:'pop'},g);
+  var w=Math.max(80,text.length*20);
+  el('path',{d:burstPath(w*.72,w,11),fill:fill,stroke:P.ink,'stroke-width':6,'stroke-linejoin':'round'},inner);
+  var t=el('text',{x:0,y:15,'text-anchor':'middle','font-size':46,'font-family':"Bangers,Impact,'Arial Black',sans-serif",fill:P.ink,'letter-spacing':'1.5'},inner);
+  t.textContent=text;
+  if(inner.animate){
+    var a=inner.animate([{transform:'scale(.2) rotate(-14deg)',opacity:0},{transform:'scale(1.18) rotate(3deg)',opacity:1,offset:.25},{transform:'scale(1) rotate(-2deg)',opacity:1,offset:.75},{transform:'scale(.9) rotate(0)',opacity:0}],{duration:1250,easing:'ease-out'});
+    a.onfinish=function(){g.remove()};
+  }else setTimeout(function(){g.remove()},1200);
+}
+function spores(x,y,color,n){
+  for(var i=0;i<n;i++){
+    var c=el('circle',{cx:x,cy:y,r:4+Math.random()*5,fill:color,stroke:P.ink,'stroke-width':2,'pointer-events':'none'},popLayer);
+    var dx=(Math.random()-.5)*150,dy=-50-Math.random()*110;
+    if(c.animate){var a=c.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px)',opacity:0}],{duration:800+Math.random()*400,easing:'ease-out'});a.onfinish=(function(n){return function(){n.remove()}})(c)}
+    else c.remove();
+  }
+}
+function play(node,ms){
+  if(!node)return;node.classList.remove('go');void node.getBoundingClientRect();node.classList.add('go');
+  clearTimeout(node._t);node._t=setTimeout(function(){node.classList.remove('go')},ms+60);
+}
+
+/* ---------- stan gry i plecak ---------- */
+var S={wormAwake:false,gaveCable:false,hasCable:false,fruitFell:false,hasFruit:false,cableOn:false,powered:false};
+var ICON={
+  cable:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="28" r="12" fill="none" stroke="#120a1f" stroke-width="8"/><circle cx="22" cy="28" r="12" fill="none" stroke="#ffe14d" stroke-width="4" stroke-dasharray="52 24"/><rect x="29" y="5" width="14" height="11" rx="3" fill="#19d3c5" stroke="#120a1f" stroke-width="3"/><path d="M33 5V1M39 5V1M36 16V22" stroke="#120a1f" stroke-width="3" stroke-linecap="round"/></svg>',
+  fruit:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="19" y="3" width="10" height="6" rx="2" fill="#d9d9ea" stroke="#120a1f" stroke-width="3"/><rect x="10" y="8" width="28" height="36" rx="6" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/><path d="M10 28H38V38Q38 44 32 44H16Q10 44 10 38Z" fill="#6a2cff" stroke="#120a1f" stroke-width="4"/><path d="M26 14L18 26H24L21 36L31 23H25Z" fill="#ff3d9a" stroke="#120a1f" stroke-width="2" stroke-linejoin="round"/></svg>'
+};
+var NAME={cable:'kabel',fruit:'bateria'};
+var inv=[];
+function invRender(){
+  [0,1,2].forEach(function(i){var s=$('slot'+i);s.innerHTML=inv[i]?ICON[inv[i]]:'';s.setAttribute('title',inv[i]?NAME[inv[i]]:'puste miejsce')});
+}
+function invAdd(n){inv.push(n);invRender();var s=$('slot'+(inv.length-1));s.classList.remove('new');void s.offsetWidth;s.classList.add('new');say('Zdobyto: '+NAME[n]+'.')}
+function invDel(n){var i=inv.indexOf(n);if(i>=0)inv.splice(i,1);invRender()}
+function say(t){$('status').textContent=t}
+function setHint(){
+  if(scene===3){setHint3();return}
+  if(scene===2){setHint2();return}
+  var t;
+  if(S.powered)t='Brama otwarta! Wejdź do środka.';
+  else if(S.cableOn&&S.hasFruit)t='Kabel czeka na prąd. Włóż baterię do skrzynki.';
+  else if(S.cableOn)t='Kabel podłączony. Brakuje prądu.';
+  else if(S.hasCable&&S.hasFruit)t='Masz kabel i baterię. Spróbuj przy skrzynce obok bramy.';
+  else if(S.hasCable)t='Masz kabel. Skąd wziąć prąd?';
+  else if(S.hasFruit)t='Masz baterię. Gdzie jest na nią gniazdo?';
+  else if(S.wormAwake)t='Robak się obudził. Pogadaj z nim.';
+  else t='Brama w pniu nie ma prądu. Kliknij, dokąd ma iść Mruczek.';
+  $('hint').textContent=t;
+}
+
+/* ---------- bohater ---------- */
+var heroEl=$('hero'),heroFlip=$('heroFlip');
+var hero={x:600,y:652,face:1,token:0,min:405,max:1235};
+var busy=false;
+function setHero(){heroEl.setAttribute('transform','translate('+hero.x.toFixed(1)+' '+hero.y.toFixed(1)+')');heroFlip.setAttribute('transform','scale('+hero.face+' 1)');if(scene>=2)cam()}
+function faceTo(x){if(Math.abs(x-hero.x)>2){hero.face=x>hero.x?1:-1;setHero()}}
+function cls(c,on){heroEl.classList[on?'add':'remove'](c)}
+async function emote(c,ms){cls(c,true);await wait(ms);cls(c,false)}
+async function walkTo(x){
+  x=Math.max(hero.min,Math.min(hero.max,x));
+  var my=++hero.token;
+  if(Math.abs(x-hero.x)<4)return true;
+  hero.face=x>hero.x?1:-1;setHero();cls('walk',true);
+  var last=performance.now(),acc=0;
+  while(Math.abs(x-hero.x)>3){
+    await frame();if(my!==hero.token)return false;
+    var now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+    hero.x+=hero.face*Math.min(Math.abs(x-hero.x),380*dt);setHero();
+    acc+=dt;if(acc>.22){acc=0;SFX.step()}
+  }
+  cls('walk',false);return true;
+}
+function handPos(){return{x:hero.x+hero.face*24,y:hero.y-44}}
+
+var FLY3={};
+/* przelot przedmiotu do ręki bohatera */
+async function fly(icon,fx,fy){
+  var g=el('g',{'pointer-events':'none'},popLayer);
+  if(icon==='cable'){
+    el('circle',{r:12,fill:'none',stroke:P.ink,'stroke-width':8},g);
+    el('circle',{r:12,fill:'none',stroke:P.yellow,'stroke-width':4,'stroke-dasharray':'52 24'},g);
+    el('rect',{x:6,y:-26,width:14,height:11,rx:3,fill:P.teal,stroke:P.ink,'stroke-width':3},g);
+  }
+  if(icon==='flute'){el('rect',{x:-30,y:-6,width:60,height:12,rx:5,fill:P.yellow,stroke:P.ink,'stroke-width':3},g)}
+  if(FLY3[icon])FLY3[icon](g);
+  var h=handPos();
+  await tween(650,function(t){var e=easeOut(t);g.setAttribute('transform','translate('+(fx+(h.x-fx)*e).toFixed(1)+' '+(fy+(h.y-fy)*e-Math.sin(t*Math.PI)*90).toFixed(1)+') rotate('+(t*540)+')')});
+  g.remove();
+}
+
+/* hint z oka */
+var irisHold=0;
+function hintTarget(){
+  if(!S.wormAwake)return[648,570,'DZWONEK!'];
+  if(!S.gaveCable)return[1195,600,'ROBAK!'];
+  if(!S.fruitFell)return[1030,520,'GRZYB!'];
+  if(!S.hasFruit)return[1084,630,'BATERIA!'];
+  if(!S.cableOn||!S.powered)return[910,610,'SKRZYNKA!'];
+  return[800,600,'BRAMA!'];
+}
+function lookAt(x,y,ms){irisHold=Date.now()+ms;var dx=x-811,dy=y-476,d=Math.sqrt(dx*dx+dy*dy)||1;$('iris').style.transform='translate('+(dx/d*18).toFixed(1)+'px,'+(dy/d*10).toFixed(1)+'px)'}
+
+/* ---------- akcje ---------- */
+async function deco(node,o){
+  faceTo(o.lookX);
+  var fx=node.querySelector('.fx');
+  cls('wave',true);cls('up',true);
+  play(fx,o.ms);o.sfx();pop(o.b[0],o.b[1],o.b[2],o.b[3]);
+  await wait(750);cls('wave',false);cls('up',false);
+}
+async function hopMush(id,node){
+  var m=MUSH[id],fx=node.querySelector('.fx'),x0=hero.x,dir=hero.face;
+  SFX.hop();
+  await tween(260,function(t){hero.x=x0+(m.x-x0)*t;hero.y=652-(652-(m.top+6))*easeOut(t)-Math.sin(t*Math.PI)*40;setHero()});
+  hero.x=m.x;hero.y=m.top+6;setHero();
+  play(fx,650);SFX.mush(m.i);spores(m.x,m.top,[P.pink,P.orange,P.teal][m.i===2?2:m.i],8);
+  var apex=m.big?400:m.top-80,up=m.big?560:360;
+  var knocked=false;
+  await tween(up,function(t){hero.y=(m.top+6)-((m.top+6)-apex)*Math.sin(t*Math.PI/2);setHero();
+    if(m.big&&!S.fruitFell&&!knocked&&t>.8){knocked=true;knockFruit()}});
+  if(m.big&&!S.fruitFell&&!knocked){knockFruit()}
+  var landX=Math.max(405,Math.min(1235,m.x+dir*75));
+  await tween(up+60,function(t){hero.y=apex+(652-apex)*t*t;hero.x=m.x+(landX-m.x)*t;setHero()});
+  hero.y=652;setHero();
+  if(m.big&&S.fruitFell&&!S.hasFruit)setHint();
+}
+function knockFruit(){
+  S.fruitFell=true;
+  var fx=$('fruitHangFx');SFX.plop();pop(1030,300,'PLOP!',P.yellow);
+  var done=function(){hide($('fruitHang'));show($('fruitFloor'));setHint()};
+  if(fx.animate){
+    var a=fx.animate([{transform:'translate(0,0)'},{transform:'translate(0,-14px)',offset:.12},{transform:'translate(14px,238px)',offset:.6,easing:'ease-in'},{transform:'translate(40px,222px)',offset:.74},{transform:'translate(50px,238px)',offset:.86},{transform:'translate(54px,234px)'}],{duration:1100,fill:'forwards'});
+    a.onfinish=done;
+  }else done();
+}
+async function pullBell(node){
+  faceTo(648);cls('up',true);
+  var ring=$('ring'),ring2=$('ring2');
+  [ring,ring2].forEach(function(r){if(r.animate)r.animate([{transform:'translateY(0)'},{transform:'translateY(22px)'},{transform:'translateY(0)'}],{duration:600,easing:'ease-in-out'})});
+  await wait(280);
+  play(node.querySelector('.fx'),1800);SFX.bell();pop(648,380,'DZYŃ!',P.yellow);
+  await wait(500);cls('up',false);
+  if(!S.wormAwake){
+    await wait(500);
+    S.wormAwake=true;
+    var w=$('wormG');w.classList.remove('asleep');w.classList.add('awake');w.setAttribute('aria-label','Robak w dziurze, obudzony');
+    hide($('zzz'));play(w.querySelector('.fx'),1700);SFX.yawn();pop(1245,520,'AAAAA!',P.green);
+    setHint();
+  }
+}
+async function talkWorm(node){
+  faceTo(1195);
+  if(!S.wormAwake){
+    pop(1245,520,'CHRRR…',P.cream);SFX.nope();await emote('shrug',700);
+    $('hint').textContent='Śpi twardo. Coś musi go obudzić.';return;
+  }
+  play(node.querySelector('.fx'),1700);
+  if(!S.gaveCable){
+    S.gaveCable=true;SFX.worm();pop(1245,520,'PSSST!',P.green);
+    await wait(900);SFX.spit();
+    await fly('cable',1195,610);
+    S.hasCable=true;invAdd('cable');SFX.click();pop(hero.x,hero.y-190,'KABEL!',P.teal);
+    setHint();await wait(300);
+  }else{SFX.worm();pop(1245,520,'BLEH!',P.green);await wait(700)}
+}
+async function useBox(node){
+  faceTo(910);var fx=node.querySelector('.fx');
+  if(S.powered){play(fx,500);pop(910,520,'BZZZ…',P.yellow);return}
+  if(!S.cableOn){
+    if(S.hasCable){
+      cls('up',true);await wait(300);
+      show($('cableWorld'));invDel('cable');S.hasCable=false;S.cableOn=true;
+      SFX.click();pop(910,520,'KLIK!',P.teal);play(fx,400);await wait(500);cls('up',false);setHint();return;
+    }
+    SFX.nope();pop(910,520,'BRAK KABLA',P.cream);await emote('shrug',700);return;
+  }
+  if(!S.hasFruit){SFX.nope();pop(910,520,'BRAK PRĄDU',P.cream);await emote('shrug',700);return;}
+  // owoc jako bateria
+  cls('up',true);await wait(300);
+  invDel('fruit');S.hasFruit=false;show($('boxFruit'));SFX.click();await wait(350);cls('up',false);
+  S.powered=true;SFX.power();
+  pop(910,520,'ZZZAP!',P.yellow);spores(910,600,P.yellow,12);
+  $('boxLamp').setAttribute('fill',P.yellow);$('boxLampGlow').setAttribute('opacity','.7');
+  $('doorLamp').setAttribute('fill',P.yellow);$('doorGlowLamp').setAttribute('opacity','.7');
+  $('cableWorld').classList.add('powered');
+  await wait(1000);
+  SFX.creak();var d=$('door');d.classList.add('open');d.setAttribute('aria-label','Otwarta, świecąca brama w pniu drzewa. Kliknij, aby wejść.');
+  pop(800,500,'WRRRR!',P.orange);setHint();await wait(900);
+}
+async function useDoor(node){
+  var fx=node.querySelector('.fx');
+  if(!S.powered){play(fx,500);SFX.nope();pop(800,500,'ZAMKNIĘTE!',P.cream);await emote('shrug',700);$('hint').textContent=S.cableOn?'Brama zamknięta. Kabel jest, ale brakuje prądu.':'Zamknięta. Nie ma prądu.';return}
+  // wejście do bramy
+  var sc=hero.face;
+  SFX.click();
+  await tween(900,function(t){var k=1-easeOut(t);heroFlip.setAttribute('transform','scale('+(hero.face*Math.max(.02,k)).toFixed(3)+' '+Math.max(.02,k).toFixed(3)+')');heroEl.setAttribute('opacity',(.2+.8*k).toFixed(2));});
+  heroEl.setAttribute('opacity','0');
+  playOpen();
+  await gotoScene2();
+}
+async function pickFruit(node){
+  faceTo(1084);emote('bend',650);await wait(350);
+  hide($('fruitFloor'));S.hasFruit=true;invAdd('fruit');SFX.click();pop(1084,560,'HOP!',P.yellow);setHint();await wait(450);
+}
+async function tryFruit(){
+  faceTo(1030);SFX.hop();
+  await tween(260,function(t){hero.y=652-Math.sin(t*Math.PI)*46;setHero()});
+  hero.y=652;setHero();pop(1030,330,'ZA WYSOKO!',P.cream);await emote('shrug',700);
+  $('hint').textContent='Za wysoko. Może coś sprężystego pomoże?';
+}
+async function askEye(node){
+  faceTo(811);cls('up',true);
+  play(node.querySelector('.fx'),700);SFX.eye();
+  var t=hintTarget();
+  await wait(500);lookAt(t[0],t[1],3500);pop(t[0],Math.max(100,t[1]-90),t[2],P.cream);
+  await wait(300);cls('up',false);
+}
+function playOpen(){[261.63,329.63,392,523.25,659.25,783.99].forEach(function(f,i){setTimeout(function(){bellTone(f,.12,1.8)},i*110)})}
+
+var H={
+  moon:{run:function(n){return deco(n,{ms:1000,b:[430,330,'BLEEE!',P.yellow],sfx:SFX.moon,lookX:300})}},
+  fishA:{run:function(n){return deco(n,{ms:1800,b:[1230,300,'BLUB!',P.teal],sfx:SFX.fish,lookX:1230})}},
+  fishB:{run:function(n){return deco(n,{ms:1800,b:[1120,400,'BLUB!',P.pink],sfx:SFX.fish,lookX:1130})}},
+  eye:{stand:735,run:askEye},
+  bell:{stand:648,run:pullBell},
+  worm:{stand:1115,run:talkWorm},
+  m1:{stand:440,run:function(n){return hopMush('m1',n)}},
+  m3:{stand:540,run:function(n){return hopMush('m3',n)}},
+  m2:{stand:1030,run:function(n){return hopMush('m2',n)}},
+  fruitHang:{stand:975,run:tryFruit},
+  fruitFloor:{stand:1050,run:pickFruit},
+  box:{stand:868,run:useBox},
+  door:{stand:800,run:useDoor}
+};
+/* ================= STRONA 2: wnętrze pnia ================= */
+var S2={hasJar:false,jarFull:false,flowerFed:false,hasFlute:false,bridge:false,keyOut:false,hasKey:false,open:false};
+var F2=700,EDGE=748;
+(function(){
+  var rg=$('rings2');
+  for(var i=1;i<=13;i++){
+    var r=60+i*88,ph=i*.9,d='';
+    for(var k=0;k<=48;k++){var a=k/48*2*Math.PI,rr=r*(1+.05*Math.sin(3*a+ph)+.035*Math.sin(5*a+ph*2));d+=(k?'L':'M')+(800+rr*1.25*Math.cos(a)).toFixed(1)+' '+(360+rr*Math.sin(a)).toFixed(1)}
+    el('path',{d:d+'Z',fill:'none',stroke:[P.orange,P.pink,P.yellow,P.violet][i%4],'stroke-width':10+(i%3)*3,opacity:.28},rg);
+  }
+  var sp=$('spores2');
+  for(var j=0;j<30;j++){
+    var c=el('circle',{class:'spore',cx:(R()*1600).toFixed(0),cy:(40+R()*620).toFixed(0),r:(2+R()*4).toFixed(1),fill:P.cream,opacity:(.25+R()*.4).toFixed(2)},sp);
+    c.style.animationDelay=(-R()*7).toFixed(1)+'s';c.style.animationDuration=(5+R()*5).toFixed(1)+'s';
+  }
+  var bb=$('bubbles2');
+  for(var b=0;b<14;b++){
+    var u=el('circle',{class:'bub',cx:(780+R()*200).toFixed(0),cy:(900).toFixed(0),r:(4+R()*9).toFixed(1),fill:P.cream,opacity:.6,stroke:P.ink,'stroke-width':2},bb);
+    u.style.animationDelay=(-R()*5).toFixed(1)+'s';u.style.animationDuration=(3.5+R()*3).toFixed(1)+'s';
+  }
+  $('earSpiral').setAttribute('d',spiral(330,296,30,2.2));
+  $('homeSpiral').setAttribute('d',spiral(1372,624,8,1.8));
+  // segmenty mostu
+  var br=$('bridge'),cols=[P.pink,P.yellow,P.teal];
+  for(var s=0;s<11;s++){
+    var x=776+s*21;
+    var g=el('g',{class:'seg'},br);g.setAttribute('data-x',x);
+    el('circle',{cx:x,cy:728,r:34,fill:cols[s%3],stroke:P.ink,'stroke-width':6},g);
+    el('circle',{cx:x,cy:728,r:34,fill:'url(#halftone2)'},g);
+    el('path',{d:'M'+(x-8)+' 744q8 8 16 0',fill:'none',stroke:P.ink,'stroke-width':4,'stroke-linecap':'round'},g);
+  }
+  var h=el('g',{class:'seg'},br);h.setAttribute('data-x',1030);
+  el('circle',{cx:1030,cy:716,r:42,fill:P.pink,stroke:P.ink,'stroke-width':7},h);
+  el('circle',{cx:1030,cy:716,r:42,fill:'url(#halftone2)'},h);
+  el('circle',{cx:1018,cy:706,r:11,fill:'#fff',stroke:P.ink,'stroke-width':4},h);el('circle',{cx:1044,cy:706,r:11,fill:'#fff',stroke:P.ink,'stroke-width':4},h);
+  el('circle',{cx:1021,cy:708,r:4.5,fill:P.ink},h);el('circle',{cx:1047,cy:708,r:4.5,fill:P.ink},h);
+  el('path',{d:'M1012 728q18 16 36 0',fill:'none',stroke:P.ink,'stroke-width':5,'stroke-linecap':'round'},h);
+  el('path',{d:'M1014 678l-10-30M1046 678l10-30',stroke:P.ink,'stroke-width':5,'stroke-linecap':'round'},h);
+  el('circle',{cx:1004,cy:646,r:8,fill:P.yellow,stroke:P.ink,'stroke-width':4},h);el('circle',{cx:1056,cy:646,r:8,fill:P.yellow,stroke:P.ink,'stroke-width':4},h);
+})();
+
+/* nowe dźwięki */
+SFX.blup=function(){tone(280,{f2:760,type:'triangle',d:.2,g:.2});tone(420,{f2:980,type:'triangle',d:.15,g:.12,at:.12})};
+SFX.burp=function(){tone(150,{f2:60,type:'sawtooth',d:.5,g:.12});noise(.3,200,900,.14)};
+SFX.growl=function(){tone(95,{f2:70,type:'sawtooth',d:.6,g:.1});tone(100,{f2:75,type:'sawtooth',d:.6,g:.08,at:.05})};
+SFX.melody=function(){[392,440,523.25,659.25,587.33,784].forEach(function(f,i){tone(f,{type:'triangle',d:.34,g:.2,at:i*.2});tone(f*2,{d:.2,g:.05,at:i*.2})})};
+SFX.crys=function(i){var f=i?659.25:523.25;bellTone(f,.22,1.8);bellTone(f*1.5,.08,1.4)};
+SFX.drop=function(){tone(1200,{f2:300,d:.3,g:.14});tone(180,{f2:90,d:.2,g:.25,at:.35});tone(1000,{d:.4,g:.1,at:.4})};
+SFX.whisper=function(){noise(.7,2000,6500,.12);noise(.5,3000,1500,.08)};
+
+var ICON2={
+  jar:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 42V18c0-6 4-8 5-10h12c1 2 5 4 5 10v24Z" fill="#d8fffb" stroke="#120a1f" stroke-width="4" stroke-linejoin="round"/><rect x="15" y="4" width="18" height="7" rx="2" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/></svg>',
+  jarFull:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 42V18c0-6 4-8 5-10h12c1 2 5 4 5 10v24Z" fill="#d8fffb" stroke="#120a1f" stroke-width="4" stroke-linejoin="round"/><path d="M15 26h18v14H15Z" fill="#ff3d9a"/><rect x="15" y="4" width="18" height="7" rx="2" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/></svg>',
+  flute:'<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-35 24 24)"><rect x="4" y="18" width="40" height="12" rx="5" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/><circle cx="16" cy="24" r="2.5" fill="#120a1f"/><circle cx="25" cy="24" r="2.5" fill="#120a1f"/><circle cx="34" cy="24" r="2.5" fill="#120a1f"/></g></svg>',
+  key:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="15" cy="16" r="10" fill="#ffe14d" stroke="#120a1f" stroke-width="4"/><circle cx="15" cy="16" r="3.5" fill="#120a1f"/><path d="M22 23L40 41M32 33l5-5M38 39l5-5" stroke="#120a1f" stroke-width="9" stroke-linecap="round"/><path d="M22 23L40 41M32 33l5-5M38 39l5-5" stroke="#ffe14d" stroke-width="4" stroke-linecap="round"/></svg>'
+};
+ICON.jar=ICON2.jar;ICON.jarFull=ICON2.jarFull;ICON.flute=ICON2.flute;ICON.key=ICON2.key;
+NAME.jar='pusty słoik';NAME.jarFull='słoik z nektarem';NAME.flute='flet';NAME.key='klucz ze spiralą';
+function invSwap(a,b){var i=inv.indexOf(a);if(i>=0){inv[i]=b;invRender();var s=$('slot'+i);s.classList.remove('new');void s.offsetWidth;s.classList.add('new');say('Plecak: '+NAME[b]+'.')}}
+
+function setHint2(){
+  var t;
+  if(S2.open)t='Drzwi stoją otworem.';
+  else if(S2.hasKey)t='Masz klucz. Do domu zostały tylko drzwi.';
+  else if(S2.keyOut)t='Coś zabłysło na brzegu. Podnieś to.';
+  else if(S2.bridge)t='Gąsienica rozwinęła się w most. Przejdź na drugą stronę.';
+  else if(S2.hasFlute)t='Masz flet. Może gąsienicę obudzi melodia?';
+  else if(S2.jarFull)t='Słoik pełen nektaru. Kto tu jest głodny?';
+  else if(S2.hasJar)t='Masz słoik. Co do niego nalać?';
+  else t='Przepaść dzieli dwa brzegi, a dom jest po drugiej stronie. Kliknij ucho, jeśli utkniesz.';
+  $('hint').textContent=t;
+}
+
+function cam(){
+  if(scene>=2&&window.innerWidth/window.innerHeight<.95){
+    var vw=720,cx=Math.max(0,Math.min(1600-vw,hero.x-vw/2));
+    svg.setAttribute('viewBox',cx.toFixed(0)+' 80 '+vw+' 820');
+  }
+}
+
+async function gotoScene2(){
+  var w=$('wipe');w.classList.add('on');SFX.power();
+  await wait(1000);
+  $('scene').style.display='none';
+  var s2=$('scene2');s2.style.display='block';
+  svg=s2;popLayer=$('popLayer2');scene=2;
+  $('heroLayer2').appendChild(heroEl);
+  heroEl.setAttribute('opacity','1');
+  hero.x=150;hero.y=F2;hero.face=1;hero.min=110;hero.max=EDGE;
+  setHero();fitView();setHint2();
+  invRender();
+  await wait(150);w.classList.remove('on');
+  await wait(900);
+  pop(300,620,'UFF!',P.yellow);
+}
+
+/* ---- akcje strony 2 ---- */
+async function takeJar(){
+  faceTo(190);cls('up',true);await wait(350);
+  hide($('jarShelf'));S2.hasJar=true;invAdd('jar');SFX.click();pop(190,500,'HOP!',P.yellow);
+  setHint2();await wait(350);cls('up',false);
+}
+async function fillJar(node){
+  faceTo(470);var fx=node.querySelector('.fx');
+  if(!S2.hasJar){SFX.nope();pop(470,520,'CO NALAĆ?',P.cream);await emote('shrug',700);return}
+  if(S2.jarFull){play(fx,500);pop(470,520,'BLUP!',P.pink);SFX.blup();return}
+  emote('bend',650);await wait(350);
+  S2.jarFull=true;invSwap('jar','jarFull');SFX.blup();pop(470,520,'BLUP!',P.pink);spores(470,680,P.pink,8);
+  setHint2();await wait(450);
+}
+async function feedFlower(node){
+  faceTo(700);var fx=node.querySelector('.fx'),fl=$('flowerG');
+  if(S2.flowerFed){play(fx,600);SFX.burp();pop(700,430,'BEK!',P.pink);await wait(500);return}
+  if(!S2.jarFull){
+    play(fx,600);SFX.growl();pop(700,430,'BURCZY…',P.cream);await emote('shrug',700);
+    $('hint').textContent='Kwiat burczy w brzuchu. Czym go nakarmić?';return;
+  }
+  cls('up',true);await wait(400);
+  invDel('jarFull');S2.jarFull=false;S2.flowerFed=true;SFX.blup();
+  fl.classList.add('fed');fl.setAttribute('aria-label','Najedzony kwiat z otwartym pąkiem');
+  await wait(600);SFX.burp();pop(700,430,'BEEEK!',P.pink);
+  await wait(500);
+  hide($('fluteMouth'));await fly('flute',700,512);
+  S2.hasFlute=true;invAdd('flute');SFX.click();cls('up',false);
+  setHint2();await wait(300);
+}
+async function playFlute(node){
+  faceTo(880);var fx=node.querySelector('.fx');
+  if(!S2.hasFlute){play(fx,500);pop(880,300,'ZZZ…',P.cream);SFX.nope();await emote('shrug',700);$('hint').textContent='Śpi twardo. Może coś ją obudzi?';return}
+  if(S2.bridge){pop(880,300,'HRRR…',P.cream);return}
+  cls('up',true);SFX.melody();
+  var notes=['♪','♫','♪','♫'];
+  for(var i=0;i<4;i++){pop(hero.x+30+i*34,hero.y-170-i*12,notes[i],P.cream);await wait(330)}
+  await wait(400);cls('up',false);
+  await unroll();
+}
+async function unroll(){
+  S2.bridge=true;hide($('zzz2'));
+  pop(880,250,'AAAAA!',P.pink);SFX.yawn();
+  var cat=$('catG');cat.style.pointerEvents='none';
+  var fx=$('catFx');
+  if(fx.animate)fx.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.3},{transform:'scale(.1)',opacity:0}],{duration:700,easing:'ease-in',fill:'forwards'});
+  var br=$('bridge');show(br);
+  var segs=br.querySelectorAll('.seg');
+  Array.prototype.forEach.call(segs,function(g,i){
+    var x=+g.getAttribute('data-x');
+    if(g.animate)g.animate([{transform:'translate('+(880-x)+'px,-310px) scale(.15)',opacity:0},{transform:'translate('+((880-x)*.2)+'px,-60px) scale(.9)',opacity:1,offset:.6},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:650,delay:300+i*95,easing:'cubic-bezier(.3,1.4,.6,1)',fill:'backwards'});
+  });
+  SFX.hop();
+  await wait(300+segs.length*95+500);
+  hero.max=1500;
+  // klucz wypada z kłębka
+  S2.keyOut=true;var k=$('keyW');show(k);var kf=k.querySelector('.fx');
+  SFX.drop();
+  if(kf.animate)kf.animate([{transform:'translate(145px,-270px) rotate(300deg)',opacity:0},{transform:'translate(60px,-140px) rotate(120deg)',opacity:1,offset:.45},{transform:'translate(0,0) rotate(0)',opacity:1,offset:.75,easing:'ease-out'},{transform:'translate(0,-22px)',offset:.88},{transform:'translate(0,0)'}],{duration:1100});
+  pop(735,560,'DZYŃ!',P.yellow);setHint2();
+  await wait(1100);
+}
+async function takeKey(){
+  faceTo(735);emote('bend',650);await wait(350);
+  hide($('keyW'));S2.hasKey=true;invAdd('key');SFX.click();pop(735,580,'KLUCZ!',P.yellow);setHint2();await wait(450);
+}
+async function useHome(node){
+  var fx=node.querySelector('.fx');faceTo(1330);
+  if(!S2.hasKey){play(fx,500);SFX.nope();pop(1330,440,'ZAMKNIĘTE!',P.cream);await emote('shrug',700);$('hint').textContent='Drzwi mają dziurkę w kształcie spirali. Czegoś brakuje.';return}
+  cls('up',true);await wait(350);
+  invDel('key');SFX.click();await wait(300);cls('up',false);
+  S2.open=true;var h=$('homeG');h.classList.add('open');h.setAttribute('aria-label','Otwarte drzwi domu Mruczka');
+  SFX.creak();pop(1330,440,'KLIK!',P.yellow);setHint2();
+  await wait(1000);
+  await tween(900,function(t){var k=1-easeOut(t);heroFlip.setAttribute('transform','scale('+(hero.face*Math.max(.02,k)).toFixed(3)+' '+Math.max(.02,k).toFixed(3)+')');heroEl.setAttribute('opacity',(.2+.8*k).toFixed(2))});
+  heroEl.setAttribute('opacity','0');
+  playOpen();await wait(500);
+  await gotoScene3();
+}
+function earTarget(){
+  if(!S2.hasJar)return[190,540,'SŁOIK!'];
+  if(!S2.jarFull)return[470,620,'NEKTAR!'];
+  if(!S2.flowerFed&&!S2.hasFlute)return[700,470,'KWIAT!'];
+  if(!S2.bridge)return[880,420,'GĄSIENICA!'];
+  if(!S2.hasKey)return[735,640,'KLUCZ!'];
+  return[1330,520,'DOM!'];
+}
+async function askEar(node){
+  faceTo(330);cls('up',true);play(node.querySelector('.fx'),900);SFX.whisper();
+  var t=earTarget();
+  await wait(500);pop(t[0],Math.max(100,t[1]-80),t[2],P.cream);
+  await wait(500);cls('up',false);
+}
+async function crys(i,node){
+  var fx=node.querySelector('.fx');faceTo(i?590:300);cls('wave',true);cls('up',true);
+  play(fx,700);SFX.crys(i);pop(i?590:300,560,i?'TING!':'DING!',i?P.teal:P.pink);
+  await wait(700);cls('wave',false);cls('up',false);
+}
+Object.assign(H,{
+  ear:{stand:340,lookX:330,run:askEar},
+  jar:{stand:190,lookX:190,run:takeJar},
+  nectar:{stand:470,lookX:470,run:fillJar},
+  flower:{stand:625,lookX:700,run:feedFlower},
+  cat:{stand:EDGE,lookX:880,run:playFlute},
+  key:{stand:715,lookX:735,run:takeKey},
+  home:{stand:1245,lookX:1330,run:useHome},
+  crysA:{stand:262,lookX:300,run:function(n){return crys(0,n)}},
+  crysB:{stand:550,lookX:590,run:function(n){return crys(1,n)}}
+});
+
+/* ================= STRONA 3: pracownia ================= */
+var S3={hasCrowbar:false,crateOpen:false,hasBulb:false,stool:false,hasCheese:false,mouseGone:false,hasFuse:false,fuseIn:false,ladder:false,bulbIn:false,power:false,done:false};
+var F3=700;
+var ICON3={
+  crowbar:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40L32 12Q37 6 43 10" fill="none" stroke="#120a1f" stroke-width="10" stroke-linecap="round"/><path d="M10 40L32 12Q37 6 43 10" fill="none" stroke="#ff3d9a" stroke-width="5" stroke-linecap="round"/></svg>',
+  bulb:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="20" r="14" fill="#fff4d6" stroke="#120a1f" stroke-width="4"/><rect x="17" y="33" width="14" height="9" rx="2" fill="#8a8aa0" stroke="#120a1f" stroke-width="3.5"/><path d="M19 22Q24 12 29 22" fill="none" stroke="#120a1f" stroke-width="2.5"/></svg>',
+  cheese:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 36L43 36L43 18Q22 12 5 36Z" fill="#ffe14d" stroke="#120a1f" stroke-width="4" stroke-linejoin="round"/><circle cx="20" cy="29" r="3.5" fill="#ff9a2f"/><circle cx="32" cy="30" r="3" fill="#ff9a2f"/></svg>',
+  fuse:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="6" width="16" height="36" rx="4" fill="#d8fffb" stroke="#120a1f" stroke-width="4"/><rect x="16" y="6" width="16" height="10" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/><rect x="16" y="32" width="16" height="10" fill="#ffe14d" stroke="#120a1f" stroke-width="3"/></svg>'
+};
+ICON.crowbar=ICON3.crowbar;ICON.bulb=ICON3.bulb;ICON.cheese=ICON3.cheese;ICON.fuse=ICON3.fuse;
+NAME.crowbar='łom';NAME.bulb='nowa żarówka';NAME.cheese='ser';NAME.fuse='bezpiecznik';
+FLY3.crowbar=function(g){el('path',{d:'M-18 16L8-16Q13-22 20-18',fill:'none',stroke:P.ink,'stroke-width':10,'stroke-linecap':'round'},g);el('path',{d:'M-18 16L8-16Q13-22 20-18',fill:'none',stroke:P.pink,'stroke-width':5,'stroke-linecap':'round'},g)};
+FLY3.bulb=function(g){el('circle',{r:16,fill:P.cream,stroke:P.ink,'stroke-width':5},g);el('rect',{x:-9,y:14,width:18,height:10,fill:'#8a8aa0',stroke:P.ink,'stroke-width':4},g)};
+FLY3.cheese=function(g){el('path',{d:'M-20 12L20 12L20-10Q0-16-20 12Z',fill:P.yellow,stroke:P.ink,'stroke-width':5,'stroke-linejoin':'round'},g)};
+FLY3.fuse=function(g){el('rect',{x:-8,y:-20,width:16,height:40,rx:4,fill:'#d8fffb',stroke:P.ink,'stroke-width':5},g);el('rect',{x:-8,y:-20,width:16,height:11,fill:P.yellow,stroke:P.ink,'stroke-width':3},g)};
+SFX.squeak=function(){tone(1500,{f2:2200,d:.12,g:.1});tone(1900,{f2:1300,d:.12,g:.08,at:.14})};
+SFX.crack=function(){noise(.2,300,3000,.2);tone(120,{f2:60,type:'square',d:.15,g:.1})};
+SFX.thud=function(){tone(150,{f2:50,d:.25,g:.3})};
+
+function nextTarget3(){
+  if(!S3.fuseIn){
+    if(!S3.hasFuse){
+      if(!S3.mouseGone){
+        if(!S3.hasCheese){return S3.stool?[520,380,'SER!']:[400,600,'TABORET!']}
+        return [1060,500,'MYSZ!'];
+      }
+      return [1060,600,'SZUFLADA!'];
+    }
+    return [1278,420,'BEZPIECZNIK!'];
+  }
+  if(!S3.bulbIn){
+    if(!S3.hasBulb){return S3.crateOpen?[640,600,'SKRZYNIA!']:(S3.hasCrowbar?[640,580,'SKRZYNIA!']:[278,590,'SKRZYNKA!'])}
+    return S3.ladder?[936,260,'LAMPA!']:[800,640,'DRABINA!'];
+  }
+  return [1400,380,'PRĄD!'];
+}
+function setHint3(){
+  var t;
+  if(S3.done)t='Światło! Dom Mruczka znów świeci.';
+  else if(S3.power&&!S3.bulbIn)t='Prąd jest, ale żarówka w lampie jest przepalona.';
+  else if(S3.bulbIn&&S3.fuseIn)t='Wszystko gotowe. Włącz prąd głównym włącznikiem.';
+  else if(S3.hasFuse&&!S3.fuseIn)t='Masz bezpiecznik. Który obwód go potrzebuje?';
+  else if(S3.mouseGone&&!S3.fuseIn)t='Mysz zniknęła w norce. Co chroniła?';
+  else if(S3.hasCheese&&!S3.mouseGone)t='Masz ser. Kto tu jest głodny?';
+  else if(S3.hasBulb&&S3.ladder)t='Masz nową żarówkę i drabina stoi pod lampą. Wejdź i wkręć.';
+  else if(S3.hasBulb)t='Masz żarówkę. Lampa wisi wysoko. Czym się do niej dostać?';
+  else if(S3.hasCrowbar)t='Masz łom. Co jest zabite gwoździami?';
+  else t='W domu jest ciemno. Lampa nie działa. Kliknij tubę, jeśli utkniesz.';
+  $('hint').textContent=t;
+}
+async function gotoScene3(){
+  var w=$('wipe');w.classList.add('on');SFX.power();
+  await wait(1000);
+  $('scene2').style.display='none';
+  var s3=$('scene3');s3.style.display='block';
+  svg=s3;popLayer=$('popLayer3');scene=3;
+  $('heroLayer3').appendChild(heroEl);
+  heroEl.setAttribute('opacity','1');
+  inv.length=0;invRender();
+  hero.x=150;hero.y=F3;hero.face=1;hero.min=110;hero.max=1500;
+  setHero();fitView();setHint3();
+  await wait(150);w.classList.remove('on');
+  await wait(900);
+  pop(300,620,'CIEMNO!',P.cream);
+}
+async function climb(up){
+  var y0=hero.y,y1=up?F3-190:F3;
+  await tween(550,function(t){hero.y=y0+(y1-y0)*easeOut(t);setHero()});
+}
+async function useTuba(node){
+  faceTo(140);cls('up',true);play(node.querySelector('.fx'),900);SFX.whisper();
+  var t=nextTarget3();await wait(500);pop(t[0],Math.max(100,t[1]-80),t[2],P.cream);
+  await wait(500);cls('up',false);
+}
+async function useToolbox(node){
+  var fx=node.querySelector('.fx');
+  if(S3.hasCrowbar){play(fx,500);pop(278,590,'PUSTA',P.cream);return}
+  emote('bend',650);await wait(300);show($('toolOpen'));SFX.creak();
+  await wait(250);await fly('crowbar',278,620);
+  S3.hasCrowbar=true;invAdd('crowbar');SFX.click();pop(278,580,'ŁOM!',P.yellow);setHint3();await wait(250);
+}
+async function pushStool(node){
+  var fx=node.querySelector('.fx');
+  if(S3.stool){play(fx,500);pop(520,590,'STOI',P.cream);return}
+  emote('bend',500);await wait(250);SFX.thud();
+  var m=$('stoolMove');
+  await tween(700,function(t){m.setAttribute('transform','translate('+(120*easeOut(t)).toFixed(1)+' 0)')});
+  S3.stool=true;pop(520,590,'SZURR!',P.yellow);
+  $('stoolG').setAttribute('aria-label','Taboret pod półką');setHint3();
+}
+async function useShelf(node){
+  var fx=node.querySelector('.fx');
+  if(!S3.stool){play(fx,500);SFX.nope();pop(520,330,'ZA WYSOKO!',P.cream);await emote('shrug',700);$('hint').textContent='Półka wisi za wysoko. Może podsunąć coś pod nogi?';return}
+  if(S3.hasCheese||S3.mouseGone&&!S3.hasCheese&&false){play(fx,500);pop(520,330,'PUSTO',P.cream);return}
+  if($('cheeseShelf').style.display==='none'){play(fx,500);pop(520,330,'PUSTO',P.cream);return}
+  var y0=hero.y;
+  await tween(450,function(t){hero.y=y0-62*easeOut(t);setHero()});
+  cls('up',true);await wait(350);
+  hide($('cheeseShelf'));await fly('cheese',520,380);
+  S3.hasCheese=true;invAdd('cheese');SFX.click();pop(520,330,'SER!',P.yellow);cls('up',false);
+  await tween(400,function(t){hero.y=y0-62*(1-easeOut(t));setHero()});hero.y=y0;setHero();
+  setHint3();
+}
+async function openCrate(node){
+  var fx=node.querySelector('.fx');
+  if(S3.crateOpen){play(fx,500);pop(640,580,'PUSTA',P.cream);return}
+  if(!S3.hasCrowbar){play(fx,500);SFX.nope();pop(640,580,'ZABITA!',P.cream);await emote('shrug',700);$('hint').textContent='Gwoździe trzymają wieko. Potrzebne coś do podważenia.';return}
+  cls('up',true);await wait(300);SFX.crack();
+  invDel('crowbar');hide($('crateNails'));
+  var lid=$('crateLid');show(lid);
+  if(lid.animate)lid.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate(30px,-60px) rotate(25deg)',opacity:1,offset:.6},{transform:'translate(60px,40px) rotate(70deg)',opacity:1}],{duration:600,easing:'ease-out',fill:'forwards'});
+  pop(640,560,'TRZASK!',P.pink);await wait(500);
+  show($('crateBulbIn'));await wait(250);
+  hide($('crateBulbIn'));await fly('bulb',640,652);
+  S3.crateOpen=true;S3.hasBulb=true;invAdd('bulb');SFX.click();cls('up',false);
+  pop(640,560,'ŻARÓWKA!',P.yellow);setHint3();await wait(300);
+}
+async function setLadder(node){
+  var fx=node.querySelector('.fx');
+  if(S3.ladder){play(fx,500);pop(935,330,'STOI',P.cream);return}
+  emote('bend',500);await wait(300);
+  hide($('ladderLie'));show($('ladderUp'));SFX.thud();
+  var u=$('ladderUpFx');
+  if(u.animate)u.animate([{transform:'scaleY(.12)',opacity:.4},{transform:'scaleY(1.04)',opacity:1,offset:.7},{transform:'scaleY(1)'}],{duration:600,easing:'ease-out'});
+  S3.ladder=true;pop(935,330,'HOP!',P.yellow);
+  $('ladderG').setAttribute('aria-label','Drabina stoi pod lampą');setHint3();await wait(500);
+}
+async function useMouse(node){
+  var fx=node.querySelector('.fx');
+  if(S3.mouseGone)return;
+  if(!S3.hasCheese){play(fx,500);SFX.squeak();pop(1060,480,'PIII!',P.cream);await emote('shrug',700);$('hint').textContent='Mysz jest głodna i pilnuje szuflady. Czym ją zająć?';return}
+  cls('up',true);await wait(300);
+  invDel('cheese');SFX.click();pop(1060,480,'SER!',P.yellow);await wait(300);cls('up',false);
+  SFX.squeak();var m=$('mouseMove');
+  await tween(1100,function(t){
+    var x,y;
+    if(t<.4){var u=t/.4;x=40*u;y=-70*Math.sin(u*Math.PI)+164*u*u}
+    else{var v=(t-.4)/.6;x=40+75*v;y=164}
+    m.setAttribute('transform','translate('+(1060+x).toFixed(1)+' '+(536+y*.0+ (y)).toFixed(1)+') scale('+(t<.4?1:1-.5*((t-.4)/.6))+')');
+  });
+  hide($('mouseG'));show($('holeEyes'));
+  S3.mouseGone=true;pop(1170,640,'CHRUP!',P.pink);setHint3();await wait(300);
+}
+async function useDrawer(node){
+  var fx=node.querySelector('.fx');
+  if(!S3.mouseGone){play(fx,500);SFX.squeak();pop(1060,480,'PIK!',P.cream);await emote('shrug',700);$('hint').textContent='Mysz siedzi przy szufladzie i nie pozwala jej ruszyć.';return}
+  if(S3.hasFuse||$('fuseInDrawer').style.display==='none'){play(fx,500);pop(1060,560,'PUSTA',P.cream);return}
+  emote('bend',600);await wait(300);
+  hide($('drawerFront'));show($('drawerOpenG'));SFX.creak();await wait(350);
+  hide($('fuseInDrawer'));await fly('fuse',1060,646);
+  S3.hasFuse=true;invAdd('fuse');SFX.click();pop(1060,560,'BEZPIECZNIK!',P.yellow);setHint3();await wait(300);
+}
+async function useFusebox(node){
+  var fx=node.querySelector('.fx');
+  if(S3.fuseIn){play(fx,500);pop(1278,350,'OK',P.cream);return}
+  if(!S3.hasFuse){play(fx,500);SFX.nope();pop(1278,350,'BRAK BEZPIECZNIKA!',P.cream);await emote('shrug',700);$('hint').textContent='W skrzynce brakuje jednego bezpiecznika. Gdzieś leży zapasowy.';return}
+  cls('up',true);await wait(350);
+  invDel('fuse');hide($('fuseGap'));show($('fuseHere'));SFX.click();
+  pop(1278,350,'KLIK!',P.yellow);S3.fuseIn=true;
+  $('fuseboxG').setAttribute('aria-label','Skrzynka bezpieczników. Komplet.');
+  await wait(350);cls('up',false);setHint3();
+}
+async function useSwitch(node){
+  var fx=node.querySelector('.fx');
+  if(S3.power){play(fx,500);pop(1400,380,'WŁĄCZONY',P.cream);return}
+  if(!S3.fuseIn){play(fx,500);SFX.zap();pop(1400,380,'ZERO PRĄDU!',P.cream);await emote('shrug',700);$('hint').textContent='Włącznik nic nie robi. W skrzynce brakuje bezpiecznika.';return}
+  cls('up',true);await wait(300);
+  var lv=$('lever');if(lv.animate)lv.animate([{transform:'translateY(0)'},{transform:'translateY(26px)'}],{duration:250,fill:'forwards'});
+  SFX.click();S3.power=true;pop(1400,380,'KLIK!',P.yellow);await wait(350);cls('up',false);
+  if(S3.bulbIn){await finale3();return}
+  SFX.zap();pop(936,200,'BZZ…',P.cream);setHint3();
+}
+async function useLamp(node){
+  var fx=node.querySelector('.fx');
+  if(!S3.ladder){play(fx,500);SFX.nope();pop(936,180,'ZA WYSOKO!',P.cream);await emote('shrug',700);$('hint').textContent='Lampa wisi pod sufitem. Czym się do niej dostać?';return}
+  if(S3.bulbIn){play(fx,500);pop(936,180,S3.power?'ŚWIECI':'CIEMNO',P.cream);return}
+  await climb(true);
+  if(!S3.hasBulb){
+    SFX.nope();pop(936,180,'PRZEPALONA!',P.cream);await emote('shrug',700);
+    $('hint').textContent='Żarówka jest przepalona. Gdzieś musi być zapasowa.';await climb(false);return;
+  }
+  cls('up',true);await wait(300);
+  invDel('bulb');hide($('bulbBurnt'));show($('bulbNew'));SFX.click();pop(936,180,'KRĘĆ!',P.yellow);
+  S3.bulbIn=true;await wait(400);cls('up',false);
+  await climb(false);
+  if(S3.power){await finale3();return}
+  setHint3();
+}
+async function finale3(){
+  if(S3.done)return;S3.done=true;
+  await wait(250);
+  var d=$('dark3');d.style.transition='opacity 1.6s';d.style.opacity='0';
+  $('bulbNewC').setAttribute('fill','#fffbe0');show($('lampGlow'));
+  SFX.power();setHint3();
+  pop(936,200,'FIAT LUX!',P.yellow);
+  await wait(500);playOpen();emote('wave',1500);
+  await wait(2400);
+  var e=$('end');e.hidden=false;e.classList.add('fade');void e.offsetWidth;e.classList.remove('fade');$('again').focus();
+}
+Object.assign(H,{
+  tuba:{stand:190,lookX:140,run:useTuba},
+  toolbox:{stand:278,lookX:278,run:useToolbox},
+  stool:{stand:340,lookX:400,run:pushStool},
+  shelf:{stand:520,lookX:520,run:useShelf},
+  crate:{stand:600,lookX:640,run:openCrate},
+  ladder:{stand:730,lookX:800,run:setLadder},
+  lamp:{stand:935,lookX:936,run:useLamp},
+  mouse:{stand:950,lookX:1060,run:useMouse},
+  drawer:{stand:950,lookX:1060,run:useDrawer},
+  fusebox:{stand:1278,lookX:1278,run:useFusebox},
+  swit:{stand:1400,lookX:1400,run:useSwitch}
+});
+
+async function command(id,node){
+  if(busy)return;var h=H[id];if(!h)return;
+  if(h.stand!=null){
+    var ok=await walkTo(h.stand);if(!ok)return;
+    if(Math.abs(hero.x-h.stand)>30){
+      if(busy)return;busy=true;
+      try{pop(hero.x+hero.face*70,scene===2?600:560,'PRZEPAŚĆ!',P.cream);SFX.nope();await emote('shrug',700)}finally{busy=false}
+      return;
+    }
+    var lx=(h.lookX!=null)?h.lookX:(id==='worm'?1195:id==='box'?910:id==='bell'?648:id==='eye'?811:id==='fruitFloor'?1084:id==='door'?800:hero.face>0?hero.x+10:hero.x-10);
+    faceTo(lx);
+  }
+  if(busy)return;busy=true;
+  try{await h.run(node)}finally{busy=false;cls('up',false);cls('wave',false);cls('walk',false)}
+}
+
+/* zdarzenia */
+Array.prototype.forEach.call(document.querySelectorAll('.hot'),function(node){
+  var id=node.getAttribute('data-id');
+  function act(e){e.stopPropagation();if(MUSH[id])command(id,node);else command(id,node)}
+  node.addEventListener('click',act);
+  node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e)}});
+});
+function toSvg(e){var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var m=svg.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:800,y:450}}
+var ZAPS=['ZZZAP!','FIU!','BZZ!','TING!','HEJ!','ŁUP!'],lastZap=0;
+function bgClick(e){
+  var p=toSvg(e);
+  if(scene===1&&p.x>380&&p.x<1260&&p.y>585&&p.y<700){if(!busy)walkTo(p.x);return}
+  if(scene>=2&&p.x>40&&p.x<1560&&p.y>560&&p.y<800){
+    if(busy)return;
+    walkTo(p.x).then(function(ok){if(ok&&scene===2&&!S2.bridge&&p.x>EDGE+40&&Math.abs(hero.x-hero.max)<4&&!busy){pop(hero.x+60,600,'PRZEPAŚĆ!',P.cream);emote('shrug',700)}});
+    return;
+  }
+  var now=Date.now();if(now-lastZap<350)return;lastZap=now;
+  SFX.zap();pop(p.x,p.y-30,ZAPS[(Math.random()*ZAPS.length)|0],[P.yellow,P.cream,P.teal,P.pink][(Math.random()*4)|0]);
+}
+$('scene').addEventListener('click',bgClick);$('scene2').addEventListener('click',bgClick);$('scene3').addEventListener('click',bgClick);
+var iris=$('iris');
+svg.addEventListener('pointermove',function(e){
+  if(Date.now()<irisHold)return;
+  var p=toSvg(e),dx=p.x-811,dy=p.y-476,d=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(1,d/260);
+  iris.style.transform='translate('+(dx/d*16*k).toFixed(1)+'px,'+(dy/d*9*k).toFixed(1)+'px)';
+});
+
+$('start').addEventListener('click',function(){
+  startAudio();if(ctx&&ctx.state==='suspended')ctx.resume();
+  var o=$('intro');o.classList.add('fade');setTimeout(function(){o.hidden=true},700);
+  setTimeout(function(){bellTone(440,.12);bellTone(659.25,.08)},200);
+});
+$('mute').addEventListener('click',function(){
+  muted=!muted;this.setAttribute('aria-pressed',String(muted));this.textContent='DŹWIĘK: '+(muted?'WYŁ.':'WŁ.');
+  if(master)master.gain.setTargetAtTime(muted?0:.7,ctx.currentTime,.05);
+});
+$('again').addEventListener('click',function(){location.reload()});
+document.addEventListener('visibilitychange',function(){if(ctx){if(document.hidden)ctx.suspend();else ctx.resume()}});
+
+function fitView(){var por=window.innerWidth/window.innerHeight<.95;$('scene').setAttribute('viewBox',por?'290 120 1020 780':'0 0 1600 900');if(scene>=2&&por)cam();else{$('scene2').setAttribute('viewBox','0 0 1600 900');$('scene3').setAttribute('viewBox','0 0 1600 900')}}
+window.addEventListener('resize',fitView);fitView();
+invRender();setHero();setHint();
+window.__game={S:S,S2:S2,S3:S3,scene:function(){return scene},hero:hero,isBusy:function(){return busy},inv:function(){return inv.slice()}};
+})();
+</script>
